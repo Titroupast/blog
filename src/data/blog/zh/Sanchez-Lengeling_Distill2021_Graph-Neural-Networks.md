@@ -69,7 +69,7 @@ $$
 
 ![GNN 消息传递示意图](https://raw.githubusercontent.com/Titroupast/blog-img/master/gnn-message-passing.svg)
 
-*图：消息传递一步——节点 D 先汇聚邻居 A、B、C 的向量，与自己的向量相加后过 MLP，得到包含邻居信息的新向量。*
+*图：消息传递三步——① 收集邻居向量；② 汇聚（求和/平均/max）；③ 与自己的向量一起过 MLP 更新节点。Distill 原文的图是交互式的，可在原文页面拖动体验。*
 
 汇聚方式可以是求和、平均或逐元素 max，分别对应 CNN 里不同的 pooling。
 

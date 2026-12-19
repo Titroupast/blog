@@ -63,9 +63,13 @@ description: 基于 Distill 博客《A Gentle Introduction to Graph Neural Netwo
 
 改进的方法叫**消息传递（message passing）**。更新一个节点时，不再只用它自己的向量，而是先把**邻居的向量汇聚过来**，再一起过 MLP：
 
-```text
-新节点向量 = MLP( 自己向量 + Σ 邻居向量 )
-```
+$$
+h_v' = \mathrm{MLP}\left(h_v + \sum_{u \in \mathcal{N}(v)} h_u\right)
+$$
+
+![GNN 消息传递示意图](https://raw.githubusercontent.com/Titroupast/blog-img/master/gnn-message-passing.svg)
+
+*图：消息传递一步——节点 D 先汇聚邻居 A、B、C 的向量，与自己的向量相加后过 MLP，得到包含邻居信息的新向量。*
 
 汇聚方式可以是求和、平均或逐元素 max，分别对应 CNN 里不同的 pooling。
 

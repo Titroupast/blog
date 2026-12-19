@@ -40,9 +40,9 @@ $$
 \min_G \max_D V(G, D) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))]
 $$
 
-![GAN 博弈流程图](https://raw.githubusercontent.com/Titroupast/blog-img/master/gan-minimax-loop.svg)
+![GAN 训练过程（重绘自原论文 Figure 1）](https://raw.githubusercontent.com/Titroupast/blog-img/master/gan-minimax-loop.svg)
 
-*图：GAN 的数据流——噪声 z 经生成器 G 变成假样本，与真实数据 x 一起送进判别器 D；D 输出"为真"的概率。*
+*图：重绘自原论文 Figure 1。黑色点线是真实分布 $p_{\text{data}}$，绿色实线是生成分布 $p_g$，蓝色虚线是最优判别器 $D^*(x)$，下方竖线是噪声 $z$ 的采样位置。从左到右：$p_g$ 逐步贴合 $p_{\text{data}}$，均衡时 $D^*$ 变成一条水平线，处处等于 1/2。*
 
 - D 想**最大化** V：真样本给 1，假样本给 0，两项都接近 0；
 - G 想**最小化** V：让 D 把假样本误判成真，也就是让 D(G(z)) 接近 1。

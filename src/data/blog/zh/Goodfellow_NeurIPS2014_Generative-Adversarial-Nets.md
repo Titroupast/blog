@@ -36,9 +36,13 @@ GAN 的想法绕开了这件事：我不管真实分布长什么样，我只要�
 
 整个训练写成一个价值函数 V(G, D)：
 
-```text
-min_G max_D V(G,D) = E_x~p_data [log D(x)] + E_z~p_z [log(1 - D(G(z)))]
-```
+$$
+\min_G \max_D V(G, D) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))]
+$$
+
+![GAN 博弈流程图](https://raw.githubusercontent.com/Titroupast/blog-img/master/gan-minimax-loop.svg)
+
+*图：GAN 的数据流——噪声 z 经生成器 G 变成假样本，与真实数据 x 一起送进判别器 D；D 输出"为真"的概率。*
 
 - D 想**最大化** V：真样本给 1，假样本给 0，两项都接近 0；
 - G 想**最小化** V：让 D 把假样本误判成真，也就是让 D(G(z)) 接近 1。
@@ -62,27 +66,27 @@ min_G max_D V(G,D) = E_x~p_data [log D(x)] + E_z~p_z [log(1 - D(G(z)))]
 
 先把 G 固定，只优化 D。价值函数里两个期望都可以写成积分形式；第二项里 x = G(z)，把变量换成 x 后，它的分布就是生成分布 p_g。于是两项合并成一个积分：
 
-```text
-V(G, D) = ∫ [ p_data(x) log D(x) + p_g(x) log(1 - D(x)) ] dx
-```
+$$
+V(G, D) = \int \left[ p_{\text{data}}(x) \log D(x) + p_g(x) \log(1 - D(x)) \right] dx
+$$
 
 关键观察：积分号里面对每个 x 是独立的，所以最大化整个积分，等价于对每个 x 分别最大化被积函数。把 p_data(x) 记为 a、p_g(x) 记为 b、D(x) 记为 y，问题化简成一元函数：
 
-```text
-f(y) = a log y + b log(1 - y),   y ∈ [0, 1]
-```
+$$
+f(y) = a \log y + b \log(1 - y), \quad y \in [0, 1]
+$$
 
 求导并令其为零：
 
-```text
-f'(y) = a/y - b/(1-y) = 0   ⟹   y = a / (a + b)
-```
+$$
+f'(y) = \frac{a}{y} - \frac{b}{1-y} = 0 \quad \Longrightarrow \quad y = \frac{a}{a+b}
+$$
 
-再验二阶导数 f''(y) = -a/y² - b/(1-y)² < 0，确实是最大值。于是最优判别器是：
+再验二阶导数 $f''(y) = -a/y^2 - b/(1-y)^2 < 0$，确实是最大值。于是最优判别器是：
 
-```text
-D*(x) = p_data(x) / (p_data(x) + p_g(x))
-```
+$$
+D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)}
+$$
 
 直觉很顺：某个 x 在真实分布里越常见、在生成分布里越罕见，D* 就越接近 1；反之接近 0。当 p_g = p_data 时，D*(x) 处处等于 1/2，判别器彻底瞎了——这正是我们想要的均衡。
 
@@ -92,30 +96,34 @@ D*(x) = p_data(x) / (p_data(x) + p_g(x))
 
 把 D* 代入 V，得到只关于 G 的函数 C(G)：
 
-```text
-C(G) = E_x~p_data [ log( p_data(x) / (p_data(x)+p_g(x)) ) ]
-     + E_x~p_g    [ log( p_g(x)    / (p_data(x)+p_g(x)) ) ]
-```
+$$
+\begin{aligned}
+C(G) = \mathbb{E}_{x \sim p_{\text{data}}} \left[ \log \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)} \right]
++ \mathbb{E}_{x \sim p_g} \left[ \log \frac{p_g(x)}{p_{\text{data}}(x) + p_g(x)} \right]
+\end{aligned}
+$$
 
 接下来是全篇最漂亮的一步变形。注意 (p_data + p_g)/2 本身是一个合法分布（积分等于 1），记为 m。把分母改写成 2m，log 里拆出一个常数 log(1/2)：
 
-```text
-log( p_data / (p_data+p_g) ) = log( p_data / m ) - log 2
-```
+$$
+\log \frac{p_{\text{data}}}{p_{\text{data}} + p_g} = \log \frac{p_{\text{data}}}{m} - \log 2
+$$
 
 代回去，两项各提出一个 -log 2，剩下的恰好是两个 KL 散度：
 
-```text
-C(G) = -log 4 + KL(p_data ‖ m) + KL(p_g ‖ m)
-     = -log 4 + 2 · JSD(p_data ‖ p_g)
-```
+$$
+\begin{aligned}
+C(G) &= -\log 4 + \mathrm{KL}(p_{\text{data}} \,\|\, m) + \mathrm{KL}(p_g \,\|\, m) \\
+&= -\log 4 + 2 \cdot \mathrm{JSD}(p_{\text{data}} \,\|\, p_g)
+\end{aligned}
+$$
 
 其中 JSD 是 **JS 散度**（Jensen-Shannon divergence），定义为两个分布各自与它们平均分布的 KL 散度之和的一半。KL 散度非负、且只在两个分布相等时为零，所以：
 
-- C(G) ≥ -log 4，下界在 p_g = p_data 时取到，此时 C(G) = -log 4；
+- $C(G) \geq -\log 4$，下界在 $p_g = p_{\text{data}}$ 时取到，此时 $C(G) = -\log 4$；
 - 也就是说，**全局最优解当且仅当生成分布等于真实分布**，目标函数选得没问题。
 
-JS 散度和 KL 散度有个重要区别：KL 不对称，KL(p‖q) ≠ KL(q‖p)；JS 对称，交换两个分布结果不变。有人认为这种对称性让 GAN 的训练目标更"温和"，但也有人指出 JS 散度恰恰是训练困难的来源之一——当两个分布几乎没有重叠时，JS 散度直接饱和成常数 log 2，梯度消失，G 什么都学不到。这正是后来 WGAN 用 Wasserstein 距离替换 JS 散度的动机。
+JS 散度和 KL 散度有个重要区别：KL 不对称，$\mathrm{KL}(p \,\|\, q) \neq \mathrm{KL}(q \,\|\, p)$；JS 对称，交换两个分布结果不变。有人认为这种对称性让 GAN 的训练目标更"温和"，但也有人指出 JS 散度恰恰是训练困难的来源之一——当两个分布几乎没有重叠时，JS 散度直接饱和成常数 $\log 2$，梯度消失，G 什么都学不到。这正是后来 WGAN 用 Wasserstein 距离替换 JS 散度的动机。
 
 ### 4.3 算法能收敛吗？命题 2
 

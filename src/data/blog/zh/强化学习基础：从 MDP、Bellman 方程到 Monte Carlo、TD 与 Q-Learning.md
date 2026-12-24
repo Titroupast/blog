@@ -45,7 +45,7 @@ description: 整理自 B 站「大白话 03」视频，补充大量例子（含�
 
 ### 1.1 交互流程：Agent 与环境
 
-强化学习包含两个核心对象：**Agent（智能体）**和**Environment（环境）**。整个过程可以理解成：
+强化学习包含两个核心对象：<strong>Agent（智能体）</strong>和**Environment（环境）**。整个过程可以理解成：
 
 ```text
         action

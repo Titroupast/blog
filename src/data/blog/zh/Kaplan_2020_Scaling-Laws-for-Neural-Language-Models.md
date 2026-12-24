@@ -18,7 +18,7 @@ description: 每日一篇第三篇：Kaplan 等人发现语言模型的损失随
 >
 > **定位**：这是「每日一篇」正式系列的第三篇。前两篇是 [Attention Is All You Need](https://titroupast.github.io/blog/posts/vaswani_neurips2017_attention-is-all-you-need)（骨架：Transformer）和 [GPT-3](https://titroupast.github.io/blog/posts/brown_neurips2020_gpt-3-language-models-are-few-shot-learners)（把骨架放大后涌现出上下文学习）。今天这篇回答中间那个问题：**凭什么相信“放大”有用？放大多少、钱该花在哪？** 它是 GPT-3 背后的决策依据，也是下一篇 Chinchilla 要修正的对象。
 >
-> **一句话核心**：语言模型的损失（loss）随模型大小、数据量、训练算力按**幂律（power law）**平滑下降——在跨越六七个数量级的范围里，变大就按可预测的比例变好，好多少能提前算。
+> **一句话核心**：语言模型的损失（loss）随模型大小、数据量、训练算力按<strong>幂律（power law）</strong>平滑下降——在跨越六七个数量级的范围里，变大就按可预测的比例变好，好多少能提前算。
 
 ## 一、先把大地图放好：这篇论文站在哪里？
 

@@ -17,7 +17,7 @@ description: UniRain（CVPR 2026）论文阅读笔记：统一图像去雨——
 
 > **论文**：UniRain: Unified Image Deraining with RAG-based Dataset Distillation and Multi-objective Reweighted Optimization（arXiv 2603.03967，2026-03）
 > **作者**：Qianfeng Yang、Qiyuan Guan、Xiang Chen、Jiyu Jin、Guiyue Jin、Jiangxin Dong（大连工业大学 / 南京理工）
-> **定位**：**统一图像去雨（unified image deraining）**——一个模型同时处理"白天雨线/雨滴 + 夜间雨线/雨滴"四类退化。用 **RAG（检索增强生成）+ VLM 做数据集蒸馏（筛数据）**解决混合数据质量参差，用**多目标重加权优化**解决多退化类型训练不平衡。
+> **定位**：**统一图像去雨（unified image deraining）**——一个模型同时处理"白天雨线/雨滴 + 夜间雨线/雨滴"四类退化。用 <strong>RAG（检索增强生成）+ VLM 做数据集蒸馏（筛数据）</strong>解决混合数据质量参差，用**多目标重加权优化**解决多退化类型训练不平衡。
 
 ---
 

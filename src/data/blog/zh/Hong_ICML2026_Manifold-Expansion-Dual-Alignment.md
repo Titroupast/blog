@@ -16,7 +16,7 @@ description: DSD（ICML 2026）论文精读笔记：时间序列结构蒸馏框�
 
 > **论文**：Beyond Point Predictions: Manifold Expansion and Dual Alignment for Robust Time Series Distillation（ICML 2026, PMLR 306）
 > **作者**：Junyao Hong、Zesheng Lai、Xinyi Xiao、Suyang Zhou、Aodong Shen、Youyong Kong（东南大学）
-> **定位**：时间序列预测的结构蒸馏框架 DSD——老师给的方法论教材之一。核心价值不在时序任务本身，而在**“结构蒸馏优于逐点匹配 + 教师不可靠时要会说不”**这两个可迁移到检测的思想
+> **定位**：时间序列预测的结构蒸馏框架 DSD——老师给的方法论教材之一。核心价值不在时序任务本身，而在<strong>“结构蒸馏优于逐点匹配 + 教师不可靠时要会说不”</strong>这两个可迁移到检测的思想
 
 ---
 

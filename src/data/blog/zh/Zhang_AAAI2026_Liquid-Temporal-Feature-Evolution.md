@@ -115,7 +115,7 @@ $$
 W_t = ODESolve(f, W_0, H_t, \tau) \tag{8}
 $$
 
-- $f$：向量场，用**液态神经网络（LNN）**实现——卷积核沿虚拟时间 $\tau$ 连续演化
+- $f$：向量场，用<strong>液态神经网络（LNN）</strong>实现——卷积核沿虚拟时间 $\tau$ 连续演化
 - $W_0$：初始核（继承 Faster R-CNN 预训练权重）
 - 求解器：四阶 Runge-Kutta（RK4）
 

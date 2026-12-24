@@ -77,7 +77,7 @@ $$
 
 ### 为什么要「多头」？
 
-一个注意力头只能给出一种「看谁」的分配。语言里的关系有很多种：主谓关系、指代关系、修饰关系、位置远近……**多头注意力（multi-head attention）**就是把 Q、K、V 投影到 8 个不同的子空间（原论文 $h=8$，每头 64 维），让 8 个头各学一种关注方式，再把结果拼接（concat）起来：
+一个注意力头只能给出一种「看谁」的分配。语言里的关系有很多种：主谓关系、指代关系、修饰关系、位置远近……<strong>多头注意力（multi-head attention）</strong>就是把 Q、K、V 投影到 8 个不同的子空间（原论文 $h=8$，每头 64 维），让 8 个头各学一种关注方式，再把结果拼接（concat）起来：
 
 $$
 \mathrm{MultiHead}(Q,K,V)=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)W^O,\qquad \mathrm{head}_i=\mathrm{Attention}(QW_i^Q,KW_i^K,VW_i^V)
@@ -89,7 +89,7 @@ $$
 
 注意力本身对顺序是「盲」的：把句子打乱，每个词看到的集合不变，结果也不变。但「狗咬人」和「人咬狗」意思完全不同，所以必须把位置信息注入进去。
 
-原论文的做法是给每个位置算一个**位置编码（positional encoding）**向量，直接加到词嵌入上。编码用不同频率的正弦/余弦函数：
+原论文的做法是给每个位置算一个<strong>位置编码（positional encoding）</strong>向量，直接加到词嵌入上。编码用不同频率的正弦/余弦函数：
 
 $$
 PE_{(pos,2i)}=\sin\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right),\qquad PE_{(pos,2i+1)}=\cos\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right)
@@ -99,7 +99,7 @@ $$
 
 ## 五、整体架构：编码器读懂，解码器生成
 
-原论文的任务是机器翻译，所以是完整的**编码器—解码器（encoder–decoder）**结构，两边各堆 $N=6$ 层。
+原论文的任务是机器翻译，所以是完整的<strong>编码器—解码器（encoder–decoder）</strong>结构，两边各堆 $N=6$ 层。
 
 ![Transformer 整体架构](https://raw.githubusercontent.com/Titroupast/blog-img/master/attention-figure1-original.svg)
 

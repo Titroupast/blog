@@ -77,7 +77,7 @@ $\mathcal{L}$ 越小，说明模型对真实文本「越不意外」。注意这
 
 ![BERT 与 GPT-3 的注意力可见范围对照](https://raw.githubusercontent.com/Titroupast/blog-img/master/gpt3-decoder-only-vs-bert.svg)
 
-*图 2：自绘对照图。行是「正在处理的 token」，列是「它能看的 token」。左图 BERT 全部可见（双向），所以能做完形填空；右图 GPT-3 只能看自己和左边（因果 mask，下三角），所以天然适合逐词生成。先看两张格子的形状差异，再看下面的擅长/不擅长。*
+*图 2：对照图。行是「正在处理的 token」，列是「它能看的 token」。左图 BERT 全部可见（双向），所以能做完形填空；右图 GPT-3 只能看自己和左边（因果 mask，下三角），所以天然适合逐词生成。先看两张格子的形状差异，再看下面的擅长/不擅长。*
 
 | | BERT（Encoder-only） | GPT-3（Decoder-only） |
 | --- | --- | --- |

@@ -51,9 +51,9 @@ GPT-3 问了一个反问题：**能不能连微调都省掉？** 人类看几个
 
 **上下文学习（in-context learning）**的做法如图 1：把「任务说明 + 几个例子 + 待答的问题」拼成一段文本喂给模型，模型接着往下写，续写出来的部分就是答案。全程**不算梯度、不改参数**，例子只是上下文里的普通文字。
 
-![GPT-3 上下文学习](https://raw.githubusercontent.com/Titroupast/blog-img/master/gpt3-in-context-learning-2020.svg)
+![GPT-3 上下文学习](https://raw.githubusercontent.com/Titroupast/blog-img/master/gpt3-figure21-original.svg)
 
-*图 1：按原论文 Figure 2.1 的思路重绘。先看左边：传统微调要为每个任务收集标注数据并更新权重。再看右边：GPT-3 把任务说明和例子写进 prompt，模型参数冻结，只做一次前向计算，预测下一个 token 的概率分布。最下面是论文定义的三种设置：zero-shot（只有说明）、one-shot（1 个例子）、few-shot（10~100 个例子，塞满 2048 token 的上下文为止）。*
+*图 1：上下文学习的三种设置与传统微调的对照。先看右栏：传统微调要为每个任务收集标注数据、反复做梯度更新（gradient update）改权重。再看左栏自上而下：zero-shot 只有任务说明，one-shot 加 1 个例子，few-shot 加多个例子（10~100 个，塞满 2048 token 的上下文为止）——GPT-3 把说明和例子写进 prompt，参数冻结、不做任何梯度更新，只靠前向计算预测下一个 token。（图源：Language Models are Few-Shot Learners Figure 2.1，arXiv:2005.14165）*
 
 为什么这能成立？关键在于预训练目标本身。GPT-3 从头到尾只学一件事：**给定前面的文字，预测下一个 token**。写成公式，模型在估计条件概率
 

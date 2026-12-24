@@ -65,9 +65,9 @@ $$
 
 逐符号读：$N_c$、$D_c$、$C_c$ 是拟合出的常数（可以理解为“标尺”），$\alpha$ 是**指数**，决定曲线下降的快慢。形式 $L \propto N^{-\alpha_N}$ 叫幂律：$N$ 乘以 10，$L$ 就乘以 $10^{-\alpha_N} \approx 0.84$，即损失下降约 16%（相对值）。注意是**乘法**关系：不管你从 1 亿涨到 10 亿，还是从 100 亿涨到 1000 亿，损失都按同样的比例降。这就是为什么图要画在 log–log 坐标上——幂律在那里是直线。
 
-![Scaling Laws 三条幂律曲线](https://raw.githubusercontent.com/Titroupast/blog-img/master/scaling-laws-power-law-2020.svg)
+![Scaling Laws 三条幂律曲线](https://raw.githubusercontent.com/Titroupast/blog-img/master/scaling-laws-figure1-original.svg)
 
-*图 1：三条幂律（按原论文 Figure 1 的结论与拟合指数重绘）。看图顺序：先看横轴——每格是 ×10；再看曲线——在 log–log 坐标下是笔直的线，说明“每放大 10 倍，损失按固定比例下降”在六个数量级上都成立；最后比较三条线的陡峭程度，指数越大、下降越快。*
+*图 1：三条幂律，自左向右依次是算力（Compute）、数据量（Dataset Size）、参数量（Parameters）对测试损失的影响。看图顺序：先看横轴——每格是 ×10；再看曲线——在 log–log 坐标下是笔直的线，说明“每放大 10 倍，损失按固定比例下降”在六个数量级上都成立；最后看各图右上角的拟合指数（算力 -0.050、数据 -0.095、参数 -0.076），指数绝对值越大、下降越快。左图浅蓝线是不同大小模型的训练曲线，黑色包络线是每个算力下能达到的最低损失。（图源：Scaling Laws for Neural Language Models Figure 1，arXiv:2001.08361）*
 
 几个关键读数：
 

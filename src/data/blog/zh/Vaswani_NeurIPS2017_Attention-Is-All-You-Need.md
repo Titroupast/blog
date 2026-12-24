@@ -71,9 +71,9 @@ $$
 - $\mathrm{softmax}$：把一行分数变成和为 1 的权重——「注意力分配比例」。
 - 最后乘 $V$：按权重把各位置的 V 加权求和，得到每个位置融合了全句信息的新表示。
 
-![缩放点积注意力与多头注意力](https://raw.githubusercontent.com/Titroupast/blog-img/master/attention-multihead-2017.svg)
+![缩放点积注意力与多头注意力](https://raw.githubusercontent.com/Titroupast/blog-img/master/attention-figure2-original.svg)
 
-*图 1：重绘自原论文 Figure 2。左图自下而上读：Q 与 K 相乘算相关性，除以 $\sqrt{d_k}$ 缩放，（可选）用 mask 遮住不该看的位置，softmax 变权重，最后加权汇总 V。右图是多头版：Q、K、V 各自被投影成 8 份，8 个头并行各算一份注意力，拼接后再线性投影回原维度。*
+*图 1：缩放点积注意力（左）与多头注意力（右）。左图自下而上读：Q 与 K 相乘算相关性，除以 $\sqrt{d_k}$ 缩放，（可选）用 mask 遮住不该看的位置，softmax 变权重，最后加权汇总 V。右图是多头版：Q、K、V 各自被投影成 h 份，多个头并行各算一份注意力，拼接（Concat）后再线性投影回原维度。（图源：Attention Is All You Need Figure 2，arXiv:1706.03762）*
 
 ### 为什么要「多头」？
 
@@ -101,9 +101,9 @@ $$
 
 原论文的任务是机器翻译，所以是完整的**编码器—解码器（encoder–decoder）**结构，两边各堆 $N=6$ 层。
 
-![Transformer 整体架构](https://raw.githubusercontent.com/Titroupast/blog-img/master/transformer-architecture-2017.svg)
+![Transformer 整体架构](https://raw.githubusercontent.com/Titroupast/blog-img/master/attention-figure1-original.svg)
 
-*图 2：重绘自原论文 Figure 1。自下而上读：左侧编码器把输入句变成一串「带上下文的表示」；右侧解码器一边看已生成的译文（掩码注意力保证不偷看未来词），一边通过交叉注意力去查编码器的输出（K、V 来自编码器，Q 来自解码器），最后输出下一个词的概率。灰色弯线是残差连接。*
+*图 2：Transformer 整体架构。自下而上读：左侧编码器把输入句变成一串「带上下文的表示」；右侧解码器一边看已生成的译文（掩码注意力保证不偷看未来词），一边通过交叉注意力去查编码器的输出（K、V 来自编码器，Q 来自解码器），最后输出下一个词的概率。框外弯线是残差连接。（图源：Attention Is All You Need Figure 1，arXiv:1706.03762）*
 
 每一层里除了注意力，还有两个关键部件：
 

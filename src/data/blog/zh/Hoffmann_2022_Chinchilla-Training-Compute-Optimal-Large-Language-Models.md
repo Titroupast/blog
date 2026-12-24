@@ -56,9 +56,9 @@ $$
 
 即计算最优时，每个参数大约要配 20 个训练 token。注意这不是自然常数，而是这批实验（数据分布、架构、只训一遍）在当时规模下的拟合结果，量级可信、精确值会随条件漂移。
 
-![算力分配指数对照：Kaplan 与 Chinchilla](https://raw.githubusercontent.com/Titroupast/blog-img/master/chinchilla-allocation-exponents-2022.svg)
+![三种方法估计的最优模型大小与 Kaplan 预测对照](https://raw.githubusercontent.com/Titroupast/blog-img/master/chinchilla-figure1-original.svg)
 
-*图 1：固定算力下最优模型大小与数据量随算力增长的倍数（按 Kaplan et al. 2020 与 Hoffmann et al. 2022 的拟合指数绘制）。看图顺序：先看横轴算力倍数；再看 Kaplan 的两条线——模型线（0.73）远陡于数据线（0.27）；最后看 Chinchilla 的两条线几乎重合（各约 0.5），说明两者应等比放大。*
+*图 1：三种方法估计的「给定算力下最优模型大小」叠在一起。看图顺序：横轴是训练算力（FLOPs），纵轴是最优参数量；三条实线（Approach 1/2/3）几乎重合，斜率对应指数约 0.5——算力涨多少，模型和数据各涨约其平方根；黑色虚线是 Kaplan et al. 2020 的预测，明显更陡（指数 0.73）。右上星标是当时的实际大模型：Gopher、GPT-3、Megatron-Turing NLG 都落在实线之上（模型偏大、数据没喂饱），绿星 Chinchilla（70B）正好落在实线上。（图源：Training Compute-Optimal Large Language Models Figure 1，arXiv:2203.15556）*
 
 为什么等比才合理？可以这样想：参数量决定模型的“容量上限”，数据量决定容量被“填满”的程度。容量翻倍但只填一成，多出的容量闲置；数据翻倍但容量不变，模型记不住、学不下。两者是乘法关系 $C \approx 6ND$ 下的互补品，最优点自然落在边际收益相等处，而实测显示这个点恰好接近等比。
 

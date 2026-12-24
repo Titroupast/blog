@@ -37,9 +37,9 @@ RLHF 的流水线是：
 
 痛点很实在：训练时显存里常要同时放策略、参考、奖励、价值四个模型；PPO 要不断采样生成，超参数敏感、容易训崩；奖励模型还可能被“钻空子”（模型学会输出奖励模型喜欢但人并不喜欢的套路，叫 reward hacking）。
 
-![RLHF 与 DPO 流水线对比](https://raw.githubusercontent.com/Titroupast/blog-img/master/dpo-vs-rlhf-pipeline-2023.svg)
+![RLHF 与 DPO 流水线对比](https://raw.githubusercontent.com/Titroupast/blog-img/master/dpo-figure1-original.svg)
 
-*图 1：同一批偏好数据的两种用法（自绘，对照原论文 Figure 1 的思路）。先看上半部分 RLHF 的四步与四模型负担，再看下半部分 DPO 如何只剩一个损失、两个模型。*
+*图 1：同一批偏好数据的两种用法。先看左半 RLHF：偏好数据先以最大似然训出奖励模型（reward model），再用强化学习让语言模型策略（LM policy）采样、打分、更新，循环往复。再看右半 DPO：偏好数据直接以最大似然优化语言模型本身，一步得到最终模型，没有奖励模型、没有强化学习循环。（图源：Direct Preference Optimization Figure 1，arXiv:2305.18290）*
 
 ## 三、核心思想：奖励其实藏在策略里
 

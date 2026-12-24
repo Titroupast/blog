@@ -31,9 +31,9 @@ NLP 那边早就解决了这个问题：BERT 用掩码语言模型（完形填�
 
 ## 二、方法：两个核心设计
 
-![MAE 遮住四分之三重构](https://raw.githubusercontent.com/Titroupast/blog-img/master/mae-mask-reconstruct.svg)
+![MAE 遮住四分之三重构](https://raw.githubusercontent.com/Titroupast/blog-img/master/mae-figure1-original.svg)
 
-*图 1：按原论文 Figure 1 思路重绘。自左向右读：① 图片切成 patch；② 随机遮住 75%，只把可见的 25%（带位置编码）喂给编码器；③ 轻量解码器把遮住位置的像素重构出来，与原图算 MSE 损失。预训练结束后解码器丢弃，只留编码器做下游任务。*
+*图 1：MAE 架构。自左向右读：输入图片切成 patch 并随机遮住约 75%（灰块）；只有可见的 patch 被喂给编码器（encoder），得到一串编码表示（浅蓝块）；之后把掩码 token（灰块）补回去，整串送进轻量解码器（decoder）重构出完整图片（target），与原图算 MSE 损失。预训练结束后解码器丢弃，只留编码器做下游任务。（图源：Masked Autoencoders Are Scalable Vision Learners Figure 1，arXiv:2111.06377）*
 
 **设计一：非对称编码器-解码器。** 编码器是标准 ViT，但只处理可见的 25% patch——序列短了四倍，预训练算力省下大半，还能训更大的模型。解码器是一个轻得多的 Transformer，只在预训练时用，负责把编码结果 + 掩码 token 还原成像素，之后直接扔掉。下游任务只用编码器，和普通 ViT 完全一致。
 

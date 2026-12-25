@@ -17,8 +17,8 @@
       :root{
         --bg:#f4f7fb; --panel:#ffffff; --ink:#16233a; --ink-2:#4a5a75; --ink-3:#8494ad;
         --line:#d8e1ee; --arrow:#3b6fd4; --arrow-soft:#93b1de;
-        --p1:#0e7c86; --p2:#2563eb; --p3:#7c3aed; --p4:#c2610a;
-        --p1-bg:#e2f2f3; --p2-bg:#e3ebfd; --p3-bg:#efe7fd; --p4-bg:#fbeedd;
+        --p1:#0e7c86; --p2:#2563eb; --p3:#7c3aed; --p4:#c2610a; --p5:#c2255c;
+        --p1-bg:#e2f2f3; --p2-bg:#e3ebfd; --p3-bg:#efe7fd; --p4-bg:#fbeedd; --p5-bg:#fbe3ee;
         --shadow:0 10px 30px rgba(22,45,90,.10);
         --dot:#dbe4f2;
       }
@@ -26,8 +26,8 @@
         :root{
           --bg:#0d1420; --panel:#16202f; --ink:#e8eef7; --ink-2:#a9b8cf; --ink-3:#7286a3;
           --line:#2a3a52; --arrow:#6f9bef; --arrow-soft:#33507e;
-          --p1:#2fb3bf; --p2:#6f9bef; --p3:#b18cff; --p4:#eda254;
-          --p1-bg:#12333a; --p2-bg:#1a2c4d; --p3-bg:#2b2145; --p4-bg:#3d2a14;
+          --p1:#2fb3bf; --p2:#6f9bef; --p3:#b18cff; --p4:#eda254; --p5:#ef6aa5;
+          --p1-bg:#12333a; --p2-bg:#1a2c4d; --p3-bg:#2b2145; --p4-bg:#3d2a14; --p5-bg:#3a1c2a;
           --shadow:0 10px 30px rgba(0,0,0,.45);
           --dot:#1d2a3f;
         }
@@ -71,7 +71,7 @@
         container-type:inline-size;
       }
       .graph{
-        position:relative; height:min(1060px, 120cqw);
+        position:relative; height:min(1590px, 180cqw);
         background-image:radial-gradient(var(--dot) 1.3px, transparent 1.3px);
         background-size:34px 34px; border-radius:14px;
       }
@@ -107,6 +107,14 @@
       .node.neighbor{box-shadow:0 0 0 3px var(--nc-bg), 0 6px 16px rgba(22,45,90,.14)}
       .node.faded{opacity:.32}
       .node:focus-visible{outline:3px solid var(--arrow); outline-offset:2px}
+      .phase-divider{position:absolute; left:2%; right:2%; top:66%; border-top:2px dashed var(--p5); opacity:.45; z-index:1}
+      .branch-label{
+        position:absolute; top:66%; transform:translate(-50%,-50%); z-index:1;
+        background:var(--p5-bg); color:var(--p5); border:1.5px solid var(--p5);
+        font-size:clamp(10.5px,1.35cqw,13px); font-weight:900; letter-spacing:.06em;
+        border-radius:999px; padding:3px 14px; white-space:nowrap;
+      }
+      .bl-self{left:34%} .bl-text{left:59%} .bl-jepa{left:84%}
       .graph-note{color:var(--ink-3); font-size:12.5px; text-align:center; padding:14px 12px 12px; margin:0}
 
       /* ---------- detail ---------- */
@@ -200,11 +208,14 @@
       }
       @media (max-width:640px){
         .wrap{padding:22px 13px 48px}
-        .graph{height:1840px}
+        .graph{height:2520px}
         .node{width:min(138px,38.5cqw); min-height:60px; padding:8px 6px 7px}
         .node .nm{font-size:15px}
         .node .kw{font-size:11px}
         .edge-label{display:none}
+        .phase-divider{top:72.7%}
+        .branch-label{top:72.7%; font-size:11.5px; padding:2px 10px}
+        .bl-self{left:25%} .bl-text{left:75%} .bl-jepa{display:none}
         .progress{margin-left:0; width:100%}
         .collapse-grid{grid-template-columns:1fr}
         .d-name{font-size:26px}
@@ -217,7 +228,7 @@
       <header>
         <h1>对比学习<span class="accent">谱系图</span></h1>
         <p class="sub">
-          按李沐《<a href="https://www.bilibili.com/video/BV19S4y1M7hm/?share_source=copy_web&vd_source=666328449a5584daefef5155e4278ade" target="_blank" rel="noopener">对比学习论文综述</a>》结尾手绘的总结图复刻：箭头表示「影响 / 演进」关系。
+          前四阶段按李沐《<a href="https://www.bilibili.com/video/BV19S4y1M7hm/?share_source=copy_web&vd_source=666328449a5584daefef5155e4278ade" target="_blank" rel="noopener">对比学习论文综述</a>》结尾手绘的总结图复刻，第五阶段续上之后的发展（CLIP 是 2021 年的桥）：纯图像对比被吸收进图文对比与自蒸馏两条支线。箭头表示「影响 / 演进」关系。
           点左侧任意一块，右侧讲解面板会立即切换到这篇工作——它解决什么问题、核心想法是什么、和前后作什么关系（窄屏时面板在图下方）。
         </p>
         <div class="toolbar" id="toolbar" role="group" aria-label="按阶段筛选">
@@ -226,13 +237,18 @@
           <button class="pill" data-phase="2" aria-pressed="false"><span class="dot" style="background:var(--p2)"></span>CV 双雄</button>
           <button class="pill" data-phase="3" aria-pressed="false"><span class="dot" style="background:var(--p3)"></span>不用负样本</button>
           <button class="pill" data-phase="4" aria-pressed="false"><span class="dot" style="background:var(--p4)"></span>Transformer</button>
-          <span class="progress" id="progress">已看 <b>0</b> / 19</span>
+          <button class="pill" data-phase="5" aria-pressed="false"><span class="dot" style="background:var(--p5)"></span>分化两支</button>
+          <span class="progress" id="progress">已看 <b>0</b> / 26</span>
         </div>
       </header>
 
       <div class="layout">
         <section class="graph-card" aria-label="对比学习谱系图">
           <div class="graph" id="graph">
+            <div class="phase-divider" aria-hidden="true"></div>
+            <span class="branch-label bl-self">自蒸馏支线</span>
+            <span class="branch-label bl-text">图文对比支线</span>
+            <span class="branch-label bl-jepa">旁支 · 表征预测</span>
             <svg id="edges" aria-hidden="true">
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
@@ -259,7 +275,7 @@
         <h2>一条暗线：怎么防止模型「塌缩」？</h2>
         <p class="lead">
           如果只要求「同一张图的两个视角特征相同」，最省事的作弊法是所有图都输出同一个常数向量——损失为零，特征毫无用处，这叫<b>塌缩（collapse）</b>。
-          整张谱系图其实就是五种防塌缩答案的演进，点任意一张卡跳到代表作：
+          整张谱系图其实就是五种防塌缩答案的演进，点任意一张卡跳到代表作。2022 年之后防塌缩不再是单选题：SigLIP 2、DINOv2/v3 都把对比、自蒸馏、掩码预测叠成混合目标，靠配方组合而不是某一个机制。
         </p>
         <div class="collapse-grid">
           <button class="cg" data-goto="simclr1"><span class="t">负样本推开</span><span class="who">InstDisc · MoCo · SimCLR</span><span class="d">不同的图必须分得开，常数解直接被排除。代价：负样本要多、要一致。</span></button>
@@ -282,12 +298,13 @@
         1:{name:"第一阶段 · 百花齐放", color:"var(--p1)", bg:"var(--p1-bg)"},
         2:{name:"第二阶段 · CV 双雄", color:"var(--p2)", bg:"var(--p2-bg)"},
         3:{name:"第三阶段 · 不用负样本", color:"var(--p3)", bg:"var(--p3-bg)"},
-        4:{name:"第四阶段 · Transformer", color:"var(--p4)", bg:"var(--p4-bg)"}
+        4:{name:"第四阶段 · Transformer", color:"var(--p4)", bg:"var(--p4-bg)"},
+        5:{name:"第五阶段 · 之后：分化为两条支线", color:"var(--p5)", bg:"var(--p5-bg)"}
       };
 
       /* x,y = desktop % ; mx,my = mobile % */
       var NODES = [
-        {id:"instdisc", name:"InstDisc", kw:"memory bank", year:"2018", phase:1, x:9.5,y:7, mx:25,my:4,
+        {id:"instdisc", name:"InstDisc", kw:"memory bank", year:"2018", phase:1, x:9.5,y:5.5, mx:25,my:3,
          title:"Unsupervised Feature Learning via Non-Parametric Instance-level Discrimination",
          meta:"Wu, Xiong, Yu, Lin · CVPR 2018",
          tag:"每张图自成一个类别：把「个体判别」定为代理任务，负样本存进一个大字典。",
@@ -297,7 +314,7 @@
          relation:"谱系图的源头之一。它提出的问题（负样本从哪来、字典怎么维护）直接催生了 MoCo；「每张图一个类」的设定被后面几乎所有方法继承。",
          conclusion:"证明了个体判别这条路走得通。但 memory bank 里的特征是不同时刻的旧模型算的，彼此不一致（字典大但「过期」），这正是 MoCo 要修的毛病。"},
 
-        {id:"invaspread", name:"InvaSpread", kw:"端到端 · batch 内对比", year:"2019", phase:1, x:29.5,y:7, mx:75,my:4,
+        {id:"invaspread", name:"InvaSpread", kw:"端到端 · batch 内对比", year:"2019", phase:1, x:29.5,y:5.5, mx:75,my:3,
          title:"Unsupervised Embedding Learning via Invariant and Spreading Instance Feature",
          meta:"Ye, Zhang, Yuen, Chang · CVPR 2019",
          tag:"不存字典了：正负样本全在当前 mini-batch 里，端到端训练。",
@@ -307,7 +324,7 @@
          relation:"它是 SimCLR 的直系前身：SimCLR 本质上就是把这套端到端框架做到极致（强增强 + MLP 投影头 + 大 batch）。",
          conclusion:"证明了端到端可行、特征一致性好；但字典大小被 batch 绑死，负样本不够多，效果受限。MoCo 和 SimCLR 正是分别从「放大字典」和「放大 batch」两个方向回答它。"},
 
-        {id:"cpc1", name:"CPC v1", kw:"预测未来特征", year:"2018", phase:1, x:50,y:7, mx:25,my:31.3,
+        {id:"cpc1", name:"CPC v1", kw:"预测未来特征", year:"2018", phase:1, x:50,y:5.5, mx:25,my:22.9,
          title:"Representation Learning with Contrastive Predictive Coding",
          meta:"van den Oord, Li, Vinyals · arXiv 2018（DeepMind）",
          tag:"不比对同一张图，而是用上文预测下文的特征——对比学习与「预测」第一次合流。",
@@ -317,7 +334,7 @@
          relation:"独立支线，但它贡献了 InfoNCE 这个后来统治对比学习的损失形式，也把「预测特征而非像素」的思想埋了下去（多年后 I-JEPA 与之呼应）。",
          conclusion:"在语音上大获成功，图像上效果一般（线性分类约 48.7%）。方法没问题，是实现细节没调好——这为 CPC v2 的「翻案」留了空间。"},
 
-        {id:"cmc", name:"CMC", kw:"多视角对比", year:"2020", phase:1, x:70.5,y:7, mx:75,my:31.3,
+        {id:"cmc", name:"CMC", kw:"多视角对比", year:"2020", phase:1, x:70.5,y:5.5, mx:75,my:22.9,
          title:"Contrastive Multiview Coding",
          meta:"Tian, Krishnan, Isola · ECCV 2020",
          tag:"正样本不止「增强图」：同一场景的不同视角（亮度/色度、深度、语义图）互为正样本。",
@@ -327,7 +344,7 @@
          relation:"它把「视角」这个概念一般化了：增强只是造视角的一种方式。后来 CLIP 把图文当作两个视角做对比，思想源头可以追到这里。InfoMin 则是同一作者对「视角该怎么选」的追问。",
          conclusion:"证明了多视角、多模态对比的可行性，视角越丰富特征越好。它留下的真问题是：两个视角到底该共享多少信息？"},
 
-        {id:"deepcluster", name:"DeepCluster", kw:"聚类造伪标签", year:"2018", phase:1, x:90.5,y:7, mx:25,my:49.5,
+        {id:"deepcluster", name:"DeepCluster", kw:"聚类造伪标签", year:"2018", phase:1, x:90.5,y:5.5, mx:25,my:36.2,
          title:"Deep Clustering for Unsupervised Learning of Visual Features",
          meta:"Caron, Bojanowski, Joulin, Douze · ECCV 2018（Facebook AI）",
          tag:"没有标签就自己造：聚类出伪标签，再当分类任务训练，交替进行。",
@@ -337,7 +354,7 @@
          relation:"聚类路线的开山之作，SwAV 是它的在线化版本。「伪标签自训练」的思想后来在半监督、蒸馏里反复出现。",
          conclusion:"证明了聚类伪标签能学出像样的特征，但每轮要扫全数据集做离线聚类，又慢又不稳定——SwAV 把这一步搬进了每个 batch 里。"},
 
-        {id:"moco1", name:"MoCo v1", kw:"队列 + 动量编码器", year:"2020", phase:2, x:9.5,y:24, mx:25,my:13.1,
+        {id:"moco1", name:"MoCo v1", kw:"队列 + 动量编码器", year:"2020", phase:2, x:9.5,y:16.5, mx:25,my:9.6,
          title:"Momentum Contrast for Unsupervised Visual Representation Learning",
          meta:"He, Fan, Wu, Xie, Girshick · CVPR 2020",
          tag:"把对比学习看作字典查询：队列让字典又大、动量编码器让字典又一致。",
@@ -348,7 +365,7 @@
          conclusion:"自监督特征第一次在下游检测/分割上全面超过 ImageNet 监督预训练，终结了「监督预训练不可替代」的时代。动量编码器后来成了自监督的标配零件。",
          link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
 
-        {id:"simclr1", name:"SimCLR v1", kw:"强增强 + MLP 投影头", year:"2020", phase:2, x:29.5,y:24, mx:75,my:13.1,
+        {id:"simclr1", name:"SimCLR v1", kw:"强增强 + MLP 投影头", year:"2020", phase:2, x:29.5,y:16.5, mx:75,my:9.6,
          title:"A Simple Framework for Contrastive Learning of Visual Representations",
          meta:"Chen, Kornblith, Norouzi, Hinton · ICML 2020（Google）",
          tag:"框架简单到极致，靠强数据增强、投影头和大 batch 把效果堆上去。",
@@ -358,7 +375,7 @@
          relation:"InvaSpread 的直系升级；它的强增强 + MLP 投影头被 MoCo v2 借走，它的「要不要负样本」被 BYOL 质疑——谱系图上三条箭头都从它出发。",
          conclusion:"线性评估追平监督基线，证明了「增强方式决定学到什么」。但大 batch 门槛极高，普通实验室玩不起，这正是 MoCo 路线受欢迎的原因。"},
 
-        {id:"moco2", name:"MoCo v2", kw:"借 SimCLR 的配方", year:"2020", phase:2, x:9.5,y:41, mx:25,my:22.2,
+        {id:"moco2", name:"MoCo v2", kw:"借 SimCLR 的配方", year:"2020", phase:2, x:9.5,y:27.5, mx:25,my:16.3,
          title:"Improved Baselines with Momentum Contrastive Learning",
          meta:"Chen, Fan, Girshick, He · arXiv 2020",
          tag:"MoCo 的骨架 + SimCLR 的配方：小 batch 也能打平 SimCLR。",
@@ -369,7 +386,7 @@
          conclusion:"以 1/16 的 batch 达到甚至超过 SimCLR 的效果，成为当时最实用的对比学习基线。「好配方可以跨框架移植」本身就是重要结论。",
          link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
 
-        {id:"simclr2", name:"SimCLR v2", kw:"大模型 + 半监督", year:"2020", phase:2, x:29.5,y:41, mx:75,my:22.2,
+        {id:"simclr2", name:"SimCLR v2", kw:"大模型 + 半监督", year:"2020", phase:2, x:29.5,y:27.5, mx:75,my:16.3,
          title:"Big Self-Supervised Models are Strong Semi-Supervised Learners",
          meta:"Chen, Kornblith, Swersky, Norouzi, Hinton · NeurIPS 2020",
          tag:"自监督预训练的大模型，只用 1% 标签微调就能打平全监督。",
@@ -379,7 +396,7 @@
          relation:"SimCLR 路线从「纯自监督」转向「自监督 + 半监督」的转折点，和 CPC v2、InfoMin 一起把战场推向少标签场景。",
          conclusion:"只用 1% 的 ImageNet 标签就接近全监督效果。「先无标签预训练、再少量标签微调」从此成为默认范式，至今未变。"},
 
-        {id:"cpc2", name:"CPC v2", kw:"大模型 + 修细节", year:"2020", phase:2, x:50,y:24, mx:75,my:40.4,
+        {id:"cpc2", name:"CPC v2", kw:"大模型 + 修细节", year:"2020", phase:2, x:50,y:16.5, mx:75,my:29.6,
          title:"Data-Efficient Image Recognition with Contrastive Predictive Coding",
          meta:"Hénaff et al. · ICML 2020（DeepMind）",
          tag:"CPC 思想没错，是实现没调好：放大模型、换归一化、堵住作弊通道，效果暴涨。",
@@ -389,7 +406,7 @@
          relation:"CPC 支线的翻案之作，也呼应了同期所有方法的共同教训：自监督任务的设计，本质是防作弊设计。",
          conclusion:"线性分类从 48.7% 跳到 71.5%，少标签场景下用 2–5 倍更少的标签。证明预测式路线和对比式路线同样能打。"},
 
-        {id:"infomin", name:"InfoMin", kw:"视角该共享多少信息", year:"2020", phase:2, x:70.5,y:24, mx:75,my:49.5,
+        {id:"infomin", name:"InfoMin", kw:"视角该共享多少信息", year:"2020", phase:2, x:70.5,y:16.5, mx:75,my:36.2,
          title:"What Makes for Good Views for Contrastive Learning?",
          meta:"Tian, Sun, Poole, Krishnan, Schmid, Isola · NeurIPS 2020",
          tag:"好视角 = 只共享任务需要的那点信息，多一分都是噪声。",
@@ -399,7 +416,7 @@
          relation:"CMC 作者对自己工作的理论追问：从「多视角有效」推进到「什么样的视角有效」。它解释了为什么 SimCLR 的强增强管用。",
          conclusion:"按 InfoMin 原则设计的增强拿到当时最佳的 73.0% 线性评估。它给整个领域留下一句判语：视角即监督信号，增强方式决定模型学什么。"},
 
-        {id:"swav", name:"SwAV", kw:"在线聚类 + multi-crop", year:"2020", phase:2, x:90.5,y:41, mx:75,my:58.6,
+        {id:"swav", name:"SwAV", kw:"在线聚类 + multi-crop", year:"2020", phase:2, x:90.5,y:27.5, mx:75,my:42.8,
          title:"Unsupervised Learning of Visual Features by Contrasting Cluster Assignments",
          meta:"Caron et al. · NeurIPS 2020（Facebook AI）",
          tag:"不和负样本比，和「簇」比：一个视角预测另一个视角的聚类分配。",
@@ -409,7 +426,7 @@
          relation:"DeepCluster 的在线化后代；multi-crop 技巧后来被 DINO 等大量借用。它已经不需要显式负样本，是通向 BYOL 阶段的桥。",
          conclusion:"效果追平甚至超过同期对比方法，且训练更省。证明「和簇对比」与「和负样本对比」殊途同归，防塌缩靠的是分配均衡。"},
 
-        {id:"byol", name:"BYOL", kw:"不要负样本", year:"2020", phase:3, x:34,y:58, mx:25,my:67.7,
+        {id:"byol", name:"BYOL", kw:"不要负样本", year:"2020", phase:3, x:34,y:38.5, mx:25,my:49.5,
          title:"Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning",
          meta:"Grill et al. · NeurIPS 2020（DeepMind）",
          tag:"把负样本整个扔掉：在线网络预测目标网络的特征，居然不塌缩。",
@@ -419,7 +436,7 @@
          relation:"从 SimCLR 出发砍掉负样本，是谱系图上最激进的一刀。它立刻引发「为什么不塌缩」的争论——BN Blog 和 BYOL v2 就是这场争论的正反方。",
          conclusion:"效果超过同期所有对比方法（线性评估约 74.3%）。它证明负样本不是必需品，把研究问题从「怎么找负样本」扭转为「塌缩到底被什么阻止」。"},
 
-        {id:"bnblog", name:"BN Blog", kw:"质疑：BN 在偷偷对比", year:"2020", phase:3, x:59,y:58, mx:75,my:67.7,
+        {id:"bnblog", name:"BN Blog", kw:"质疑：BN 在偷偷对比", year:"2020", phase:3, x:59,y:38.5, mx:75,my:49.5,
          title:"Understanding Self-Supervised and Contrastive Learning with BYOL（博客）",
          meta:"Untitled AI 团队 · 2020 年 8 月博客",
          tag:"复现 BYOL 时发现：去掉 BatchNorm，模型立刻塌缩——负样本可能藏在 BN 里。",
@@ -429,7 +446,7 @@
          relation:"不是新方法，而是一篇有影响力的质疑博客。它逼着 BYOL 作者亲自下场反驳，产出了 BYOL v2。",
          conclusion:"结论当时看很有说服力：BN 至少是 BYOL 不塌缩的关键一环。但「BN 重要」不等于「BN 在做对比」——这个区分正是下一场交锋的焦点。"},
 
-        {id:"byol2", name:"BYOL v2", kw:"无 BN 也能学", year:"2020", phase:3, x:84,y:58, mx:25,my:76.8,
+        {id:"byol2", name:"BYOL v2", kw:"无 BN 也能学", year:"2020", phase:3, x:84,y:38.5, mx:25,my:56.1,
          title:"BYOL Works Even Without Batch Statistics",
          meta:"Richemond et al.（BYOL 原作者团队）· arXiv 2020",
          tag:"作者反击：把 BN 换成不看 batch 的归一化，BYOL 照样学得好。",
@@ -439,7 +456,7 @@
          relation:"对 BN Blog 的直接回应，谱系图上少见的「博客 vs 论文」回合。李沐把它标为 BYOL v2，指这个改进/澄清版。",
          conclusion:"无 batch 统计版拿到 73.9%，与原版 74.3% 几乎持平。证明 BN 不是必需品、隐式对比假说不成立——BYOL 的防塌缩另有其因（预测头 + stop-gradient + 动量目标的动力学）。"},
 
-        {id:"simsiam", name:"SimSiam", kw:"极简孪生网络", year:"2021", phase:3, x:34,y:75, mx:25,my:85.9,
+        {id:"simsiam", name:"SimSiam", kw:"极简孪生网络", year:"2021", phase:3, x:34,y:49.5, mx:25,my:62.8,
          title:"Exploring Simple Siamese Representation Learning",
          meta:"Chen & He · CVPR 2021",
          tag:"BYOL 再砍一刀：动量编码器也不要，只剩预测头 + stop-gradient。",
@@ -449,7 +466,7 @@
          relation:"何恺明对 BYOL 的解剖与简化，也是 CNN 对比学习的收官之作。它的 predictor 被 MoCo v3 借走，stop-gradient 思想流进 DINO 一代。",
          conclusion:"用最简结构达到接近 BYOL 的效果，把「防塌缩」的答案收敛到 stop-gradient + 预测头。它也说明：很多复杂机制是历史包袱，不是必需品。"},
 
-        {id:"barlow", name:"Barlow Twins", kw:"冗余削减", year:"2021", phase:3, x:59,y:75, mx:75,my:76.8,
+        {id:"barlow", name:"Barlow Twins", kw:"冗余削减", year:"2021", phase:3, x:59,y:49.5, mx:75,my:56.1,
          title:"Barlow Twins: Self-Supervised Learning via Redundancy Reduction",
          meta:"Zbontar, Jing, Misra, LeCun, Deny · ICML 2021",
          tag:"不比样本、比维度：让两个视角的特征互相关矩阵变成单位阵。",
@@ -459,7 +476,7 @@
          relation:"谱系图上的独立节点：不接任何前作的箭头，因为它换了一条防塌缩路线——不靠负样本、不靠不对称结构，靠显式正则项。后来 VICReg 沿这条路继续。",
          conclusion:"效果与 BYOL 相当，且原理清晰、对 batch 大小更鲁棒。它证明防塌缩可以是「写进损失的约束」，不必是「涌现的动力学」。"},
 
-        {id:"moco3", name:"MoCo v3", kw:"对比学习上 ViT", year:"2021", phase:4, x:9.5,y:92, mx:75,my:85.9,
+        {id:"moco3", name:"MoCo v3", kw:"对比学习上 ViT", year:"2021", phase:4, x:9.5,y:60.5, mx:75,my:62.8,
          title:"An Empirical Study of Training Self-Supervised Vision Transformers",
          meta:"Chen, Xie, He · ICCV 2021",
          tag:"把 MoCo 搬上 Vision Transformer，并解决 ViT 自监督训练不稳定的问题。",
@@ -470,7 +487,7 @@
          conclusion:"证明对比学习在 ViT 上同样有效、且能随模型规模持续变好。后来 MAE 出现后，掩码路线与对比路线在 ViT 上长期并存、互相融合。",
          link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
 
-        {id:"dino", name:"DINO", kw:"自蒸馏 · 教师-学生", year:"2021", phase:4, x:34,y:92, mx:25,my:95,
+        {id:"dino", name:"DINO", kw:"自蒸馏 · 教师-学生", year:"2021", phase:4, x:34,y:60.5, mx:25,my:69.4,
          title:"Emerging Properties in Self-Supervised Vision Transformers",
          meta:"Caron et al. · ICCV 2021（Facebook AI）",
          tag:"学生追教师的输出分布；训完的 ViT 注意力图自己就把物体分割出来了。",
@@ -478,7 +495,77 @@
          idea:"自蒸馏：学生和教师结构相同，教师是学生的动量平均。教师只看全局裁剪、学生看全局+局部裁剪，学生去匹配教师输出的概率分布（交叉熵损失），相当于「用局部猜全局」。",
          how:"防塌缩靠一对相反的操作：centering（教师输出减去滑动均值，防某一维独大）+ sharpening（低温度锐化，防输出变均匀），两者平衡恰好躲开两种塌缩。multi-crop 沿用 SwAV 的技巧。",
          relation:"BYOL→SimSiam 这条「不用负样本」线的 ViT 续作：动量教师来自 BYOL，multi-crop 来自 SwAV。后来放大成 DINOv2，成为视觉基础模型的重要一支。",
-         conclusion:"最出圈的发现是涌现性质：DINO 训出的 ViT 注意力图无需任何标注就精确勾勒物体轮廓，kNN 分类强得惊人。表征学习从此和「基础模型」画上等号。"}
+         conclusion:"最出圈的发现是涌现性质：DINO 训出的 ViT 注意力图无需任何标注就精确勾勒物体轮廓，kNN 分类强得惊人。表征学习从此和「基础模型」画上等号。"},
+
+        {id:"clip", name:"CLIP", kw:"图文对做正样本", year:"2021", phase:5, x:59,y:71.5, mx:75,my:76,
+         title:"Learning Transferable Visual Models From Natural Language Supervision",
+         meta:"Radford et al. · ICML 2021（OpenAI）",
+         tag:"正样本换成文字描述：4 亿图文对做对比训练，分类不用训练、写一句话就能做。",
+         problem:"纯图像对比学到的特征再好，类别空间也是封闭的：下游任务还得靠标注数据微调。而互联网上现成躺着海量图文对——图片配着人写的描述，这份弱监督能不能直接用？",
+         idea:"把正样本从「同一张图的两个视角」换成「图和它的文字描述」：图像编码器和文本编码器把两者映射到同一空间，配对的拉近、不配对的推开。语言成了开放的语义坐标系，类别不再是固定编号，而是任何一句话。",
+         how:"4 亿图文对、batch 开到 32768，对称的 InfoNCE 损失（图找文、文找图各算一次）。零样本分类的做法是把每个类别写成一句话（如「a photo of a dog」），看图像特征和哪句话最像。",
+         relation:"思想上是 CMC 多视角对比的延伸——文字就是图像的另一个视角，只是这个视角自带语义。它和 DINO 同年出现，从此分道：一条向语言靠拢，一条深耕纯视觉。后作是 SigLIP。",
+         conclusion:"ImageNet 零样本分类 76.2%，追平全监督训练的 ResNet-50。视觉编码器从此可以直接服务多模态模型。代价是超大 batch，以及 softmax 损失对 batch 大小的强依赖——SigLIP 正是来修这个的。"},
+
+        {id:"ibot", name:"iBOT", kw:"DINO + 掩码预测", year:"2022", phase:5, x:34,y:71.5, mx:25,my:76,
+         title:"iBOT: Image BERT Pre-Training with Online Tokenizer",
+         meta:"Zhou et al. · ICLR 2022",
+         tag:"DINO 管全局、掩码预测管局部：教师既当裁判，又当分词器。",
+         problem:"DINO 的 [CLS] 全局特征很强，但 patch 级的局部语义偏弱。BERT 式的掩码预测能补局部，可它需要一个离线分词器先把输入切成词表——视觉没有现成的视觉词表。",
+         idea:"在线分词器（online tokenizer）：让教师网络对每个掩码 patch 输出一个概率分布，这个分布就是「伪词表」目标；学生只看未掩码的 patch，去预测被遮住位置的分布。同时保留 DINO 的 [CLS] 自蒸馏，两个任务一起训。",
+         how:"学生看掩码后的图，教师看完整图并以动量跟随学生；损失两项：[CLS] 分布匹配（全局）+ 掩码 patch 的 token 分布预测（局部），multi-crop 沿用 DINO 的做法。",
+         relation:"DINO 的直系后作，把 MAE 式的掩码思想以「分布预测」而非「像素重建」的形式并了进来。它的配方后来被 DINOv2 整体吸收。",
+         conclusion:"全局与稠密特征同时变强，证明自蒸馏和掩码预测可以统一在一个框架里。它是通向 DINOv2 的关键一块拼图。"},
+
+        {id:"siglip", name:"SigLIP", kw:"sigmoid 逐对损失", year:"2023", phase:5, x:59,y:82.5, mx:75,my:82.7,
+         title:"Sigmoid Loss for Language Image Pre-Training",
+         meta:"Zhai et al. · ICCV 2023（Google）",
+         tag:"把 softmax 换成逐对二分类：每对图文独立判断配不配，不再被 batch 大小绑架。",
+         problem:"CLIP 的 softmax 分母包含整个 batch：batch 小则负样本不够，batch 大则显存和通信爆炸，而且它隐含假设每张图只有一个正确文本。损失能不能不依赖 batch 里的其他样本？",
+         idea:"逐对 sigmoid 损失：每一对图文独立做二分类——配对的推向 1、不配对的推向 0。没有全局归一化，batch 多大都能训。",
+         how:"可学习的温度之外多一个可学习偏置，并把偏置初始化为负值：因为绝大多数图文对不配对，先把初始预测压低，避免训练初期梯度被海量负样本淹没。实现上分块计算相似度，省显存。",
+         relation:"CLIP 的直系后作，只换损失、不换路线。它让图文对比在小 batch 下也成立，规模上去又不输 softmax。后作 SigLIP 2 在它之上叠混合目标。",
+         conclusion:"小 batch 时明显优于 CLIP 式 softmax，大规模时同样能打。SigLIP 家族由此成为开源 VLM 视觉塔的主流选择——以后做视频大模型，帧多半先过这种编码器变成 token。"},
+
+        {id:"dinov2", name:"DINOv2", kw:"数据策展 + 规模化", year:"2023", phase:5, x:34,y:82.5, mx:25,my:82.7,
+         title:"DINOv2: Learning Robust Visual Features without Supervision",
+         meta:"Oquab et al. · arXiv 2023（Meta）",
+         tag:"配方不算新，赢在数据策展和规模：1.42 亿精选图，冻结特征直接做分割、深度。",
+         problem:"DINO 和 iBOT 的配方都有了，但学术规模的数据训不出真正通用的视觉特征。决定上限的是数据质量、模型规模和训练稳定性——能不能把自监督当基础模型工程来做？",
+         idea:"先策展数据、再放大规模：从海量未标注图像中去重、检索、筛选，精选出 1.42 亿张构成 LVD-142M；模型放大到 ViT-g，配方以 DINO + iBOT 为核心。",
+         how:"DINO 与 iBOT 两项损失照单全收，加 KoLeo 正则让特征在空间里摊开，再加高分辨率适应阶段；最后把大模型蒸馏出一整个小模型家族，方便下游选用。",
+         relation:"iBOT / DINO 的放大版。与 SigLIP 同年，恰好代表两条支线：一个纯视觉、强在空间结构；一个图文对齐、强在语义。",
+         conclusion:"冻结骨干、只接一个简单头，就能做分割、深度估计和 kNN 分类，特征通用性极强。弱项是不懂文字，所以实践中常和 SigLIP 拼着用：一个管几何，一个管语义。"},
+
+        {id:"ijepa", name:"I-JEPA", kw:"表征空间预测 · 旁支", year:"2023", phase:5, x:84,y:82.5, mx:25,my:96,
+         title:"Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture",
+         meta:"Assran et al. · CVPR 2023（Meta）",
+         tag:"不预测像素、不做对比：在表征空间里，用一块去预测另一块。",
+         problem:"MAE 预测像素，要把大量容量花在纹理细节上；对比学习靠增强不变性，视角怎么设计成了手工活。能不能只预测语义层面的表征，把细节留给模型自己忽略？",
+         idea:"联合嵌入预测架构：把图像分成一个上下文块和多个目标块，编码器只看上下文，预测器在表征空间里预测目标块的表征；目标表征由动量教师编码完整图像得到。",
+         how:"多块掩码迫使模型学语义布局（哪块该出现什么），损失是表征空间的距离；没有负样本、没有像素重建，数据增强也极少。",
+         relation:"旁支。思想上呼应 CPC「预测特征而非像素」，与 DINO 同属不用负样本、但路线不同。后来扩展成 V-JEPA 进入视频，是何恺明团队世界模型路线的起点。",
+         conclusion:"训练效率高、语义特征强。它代表第三种可能：既不对比、也不重建，只在抽象空间里预测——和「让 CV 更像 NLP」的统一表征学习追求同脉。"},
+
+        {id:"siglip2", name:"SigLIP 2", kw:"混合目标 · 多语言", year:"2025", phase:5, x:59,y:93.5, mx:75,my:89.3,
+         title:"SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features",
+         meta:"Tschannen et al. · arXiv 2025 年 2 月（Google DeepMind）",
+         tag:"图文对比不再单打：叠上 captioning、自蒸馏、掩码预测，语义和稠密特征一起要。",
+         problem:"CLIP / SigLIP 的全局语义强，但定位和稠密特征弱，又以英文为主。VLM 需要编码器看懂局部、读得了图里的字、支持多语言——单一对比损失给不了这些。",
+         idea:"以 SigLIP 对比为底座做混合目标：captioning 逼出细粒度理解，自蒸馏稳住特征，掩码预测补局部结构；数据上做多语言策展。",
+         how:"多个目标联合训练，产出不同尺寸的编码器家族，并支持可变分辨率输入，适配 VLM 里长宽比各异的图像与视频帧。",
+         relation:"SigLIP 的后作，也是两条支线的合流点：它把自蒸馏支线（DINO / iBOT）和掩码预测（MAE）的思想吸收进了图文编码器。",
+         conclusion:"多语言、定位、稠密特征全面提升，成为许多开源 VLM 的默认视觉编码器。它说明 2025 年的主流不是某一种损失，而是混合配方。"},
+
+        {id:"dinov3", name:"DINOv3", kw:"7B · Gram anchoring", year:"2025", phase:5, x:34,y:93.5, mx:25,my:89.3,
+         title:"DINOv3",
+         meta:"Siméoni et al. · arXiv:2508.10104，2025 年 8 月（Meta）",
+         tag:"scale 到 7B 参数、17 亿张图；用 Gram anchoring 治长训练后稠密特征的退化。",
+         problem:"模型和数据继续放大时出现一个怪现象：全局特征还在涨，patch 级的稠密特征却在长训练后退化，分割、定位反而变差。规模化的同时怎么保住局部结构？",
+         idea:"Gram anchoring：约束当前 patch 特征之间的 Gram 矩阵（两两相似结构），锚定到早期某个稠密特征还很好的检查点教师上——全局继续学，局部结构不许漂移。",
+         how:"7B 参数的 ViT、17 亿张图，DINO / iBOT 式自蒸馏加 Gram anchoring 长训练，再蒸馏出一整个大小模型家族供下游取用。",
+         relation:"DINOv2 的直系放大。与 SigLIP 2 同年，两条支线走到同一种形态：混合目标 + 大模型 + 蒸馏家族，只是强项仍互补——这边管空间结构，那边管语言语义。",
+         conclusion:"冻结骨干在多项稠密预测任务上超过专门训练的模型。纯视觉自蒸馏依然是空间结构最强的一支，对比思想则已变成每个 VLM、每个检索系统里的基础设施。"}
       ];
 
       /* 4th element: routing hint so long edges don't cross unrelated cards.
@@ -495,9 +582,11 @@
         ["simsiam","dino"],["simsiam","moco3","借 predictor"],
         ["cpc1","cpc2"],
         ["cmc","infomin",null,{m:{lane:"right",off:11,gap:30}}],
-        ["deepcluster","swav"]
+        ["deepcluster","swav"],
+        ["dino","ibot"],["ibot","dinov2"],["dinov2","dinov3"],
+        ["clip","siglip"],["siglip","siglip2"]
       ];
-      var ORDER = ["instdisc","invaspread","cpc1","cmc","deepcluster","moco1","simclr1","cpc2","infomin","swav","moco2","simclr2","byol","bnblog","byol2","simsiam","barlow","moco3","dino"];
+      var ORDER = ["instdisc","invaspread","cpc1","cmc","deepcluster","moco1","simclr1","cpc2","infomin","swav","moco2","simclr2","byol","bnblog","byol2","simsiam","barlow","moco3","dino","clip","ibot","siglip","dinov2","ijepa","siglip2","dinov3"];
 
       var byId = {};
       NODES.forEach(function(n){ byId[n.id]=n; });
@@ -676,12 +765,13 @@
           [1,"百花齐放","2018 – 2019 中","方法、模型、目标函数都没统一：个体判别、多视角、预测未来、聚类……各显神通。","instdisc"],
           [2,"CV 双雄","2019 末 – 2020 中","MoCo 与 SimCLR 两条线高速互借配方，ImageNet 成绩几乎每月刷新；CPC、CMC 的续作和 SwAV 也在这一波。","moco1"],
           [3,"不用负样本","2020 – 2021","BYOL 砍掉负样本引发「为什么不塌缩」的大讨论，SimSiam、Barlow Twins 给出不同答案。","byol"],
-          [4,"Transformer","2021","骨干换成 ViT：MoCo v3 与 DINO 把对比/自蒸馏带进 Transformer 时代。","dino"]
+          [4,"Transformer","2021","骨干换成 ViT：MoCo v3 与 DINO 把对比/自蒸馏带进 Transformer 时代。","dino"],
+          [5,"分化两支","2021 – 2025","原图止于 2021。之后图文对比（CLIP→SigLIP→SigLIP 2）与自蒸馏（iBOT→DINOv2→DINOv3）分开长大，I-JEPA 是表征预测旁支；到 2025 年两边都走向混合目标。","clip"]
         ];
         var h = '<div class="d-head" style="--dc:var(--arrow);--dc-bg:var(--p2-bg)">' +
           '<p class="d-phase">导读</p><h2 class="d-name">怎么读这张图</h2>' +
-          '<p class="d-tag">19 个节点、4 个阶段。主线只有一个问题：负样本从哪来、要不要负样本、最后换什么骨干。</p></div>';
-        h += '<div class="d-body"><p style="margin:14px 0 0;font-size:14.5px;color:var(--ink-2)">点击左侧谱系图中的任意节点，这里会显示该论文的讲解；也可以从下面四个阶段的代表作开始读，讲解内还能沿前作 / 后作继续跳转。</p><div class="stage-list">';
+          '<p class="d-tag">26 个节点、5 个阶段。前四阶段是李沐综述的原图：负样本从哪来、要不要负样本、换什么骨干。第五阶段续上之后的分化——图文对比与自蒸馏两条支线。</p></div>';
+        h += '<div class="d-body"><p style="margin:14px 0 0;font-size:14.5px;color:var(--ink-2)">点击左侧谱系图中的任意节点，这里会显示该论文的讲解；也可以从下面五个阶段的代表作开始读，讲解内还能沿前作 / 后作继续跳转。</p><div class="stage-list">';
         stages.forEach(function(s){
           h += '<button class="stage-item" data-goto="'+s[4]+'" style="--sc:'+PHASES[s[0]].color+'">' +
                '<span class="st">'+s[1]+'<span>'+s[2]+'</span></span><span class="sd">'+s[3]+'</span></button>';
@@ -713,7 +803,7 @@
           el.classList.toggle("faded", faded);
         });
         var c = Object.keys(visited).length;
-        document.getElementById("progress").innerHTML = "已看 <b>"+c+"</b> / 19";
+        document.getElementById("progress").innerHTML = "已看 <b>"+c+"</b> / " + NODES.length;
       }
 
       function select(id, fromGraph){

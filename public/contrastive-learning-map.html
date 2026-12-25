@@ -63,7 +63,7 @@
       .progress{margin-left:auto; color:var(--ink-3); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums}
       .progress b{color:var(--arrow); font-size:16px}
 
-      .layout{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start}
+      .layout{display:grid; grid-template-columns:minmax(0,65fr) minmax(320px,35fr); gap:20px; align-items:start}
       /* ---------- graph ---------- */
       .graph-card{
         background:var(--panel); border:1px solid var(--line); border-radius:20px;
@@ -111,8 +111,12 @@
       /* ---------- detail ---------- */
       .detail{
         position:sticky; top:16px; background:var(--panel); border:1px solid var(--line);
-        border-radius:20px; box-shadow:var(--shadow); overflow:hidden;
+        border-radius:20px; box-shadow:var(--shadow);
+        max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain;
+        scrollbar-width:thin; scrollbar-color:var(--line) transparent;
       }
+      .detail::-webkit-scrollbar{width:6px}
+      .detail::-webkit-scrollbar-thumb{background:var(--line); border-radius:999px}
       .d-head{padding:20px 22px 16px; background:var(--dc-bg); border-bottom:1px solid var(--line)}
       .d-phase{font-size:12px; font-weight:900; letter-spacing:.14em; color:var(--dc); margin:0 0 4px}
       .d-name{font-family:"Noto Serif SC",serif; font-size:30px; font-weight:900; margin:0; line-height:1.25}
@@ -186,9 +190,17 @@
       footer{margin-top:26px; color:var(--ink-3); font-size:13.5px; display:flex; flex-wrap:wrap; gap:8px 22px}
       footer a{color:var(--arrow); text-underline-offset:3px; display:inline-flex; align-items:center; min-height:32px}
 
-      @media (max-width:1080px){
-        .layout{grid-template-columns:1fr}
-        .detail{position:static}
+      /* desktop article body: graph + panel share one viewport-height row,
+         so clicking any node (even the bottom row) keeps the panel header in view */
+      @media (min-width:901px){
+        .layout{height:clamp(560px, calc(100dvh - 228px), 920px); align-items:stretch}
+        .graph-card{display:flex; flex-direction:column}
+        .graph{flex:1; height:auto; min-height:0}
+        .detail{height:100%; max-height:none}
+      }
+      @media (max-width:900px){
+        .layout{grid-template-columns:minmax(0,1fr)}
+        .detail{position:static; max-height:none; overflow:visible}
         .collapse-grid{grid-template-columns:repeat(2,1fr)}
       }
       @media (max-width:640px){
@@ -211,7 +223,7 @@
         <h1>对比学习<span class="accent">谱系图</span></h1>
         <p class="sub">
           按李沐《<a href="https://www.bilibili.com/video/BV19S4y1M7hm/?share_source=copy_web&vd_source=666328449a5584daefef5155e4278ade" target="_blank" rel="noopener">对比学习论文综述</a>》结尾手绘的总结图复刻：箭头表示「影响 / 演进」关系。
-          点任意一块，右边（手机上在下方）会出现这篇工作的解读——它解决什么问题、核心想法是什么、和前作什么关系。
+          点左侧任意一块，右侧讲解面板会立即切换到这篇工作——它解决什么问题、核心想法是什么、和前后作什么关系（窄屏时面板在图下方）。
         </p>
         <div class="toolbar" id="toolbar" role="group" aria-label="按阶段筛选">
           <button class="pill" data-phase="0" aria-pressed="true">全部</button>
@@ -634,6 +646,7 @@
           '<button id="prevBtn" '+(idx<=0?"disabled":"")+'>← '+(idx>0?byId[ORDER[idx-1]].name:"")+'</button>' +
           '<button id="nextBtn" '+(idx>=ORDER.length-1?"disabled":"")+'>'+(idx<ORDER.length-1?byId[ORDER[idx+1]].name:"")+' →</button></div>';
         detail.innerHTML = h;
+        detail.scrollTop = 0;
         bindGoto(detail);
         var pv = document.getElementById("prevBtn"), nx = document.getElementById("nextBtn");
         if(pv && idx>0) pv.addEventListener("click", function(){ select(ORDER[idx-1], false); });
@@ -650,7 +663,7 @@
         var h = '<div class="d-head" style="--dc:var(--arrow);--dc-bg:var(--p2-bg)">' +
           '<p class="d-phase">导读</p><h2 class="d-name">怎么读这张图</h2>' +
           '<p class="d-tag">19 个节点、4 个阶段。主线只有一个问题：负样本从哪来、要不要负样本、最后换什么骨干。</p></div>';
-        h += '<div class="d-body"><div class="stage-list">';
+        h += '<div class="d-body"><p style="margin:14px 0 0;font-size:14.5px;color:var(--ink-2)">点击左侧谱系图中的任意节点，这里会显示该论文的讲解；也可以从下面四个阶段的代表作开始读，讲解内还能沿前作 / 后作继续跳转。</p><div class="stage-list">';
         stages.forEach(function(s){
           h += '<button class="stage-item" data-goto="'+s[4]+'" style="--sc:'+PHASES[s[0]].color+'">' +
                '<span class="st">'+s[1]+'<span>'+s[2]+'</span></span><span class="sd">'+s[3]+'</span></button>';
@@ -691,7 +704,7 @@
         renderDetail(byId[id]);
         refreshNodeStates();
         drawEdges();
-        if(fromGraph && window.innerWidth <= 1080){
+        if(fromGraph && window.innerWidth <= 900){
           detail.scrollIntoView({behavior:"smooth", block:"start"});
         }
       }

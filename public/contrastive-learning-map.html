@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>对比学习总结图</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#f4f7fb; --panel:#ffffff; --ink:#16233a; --ink-2:#4a5a75; --ink-3:#8494ad;
+        --line:#d8e1ee; --arrow:#3b6fd4; --arrow-soft:#93b1de;
+        --p1:#0e7c86; --p2:#2563eb; --p3:#7c3aed; --p4:#c2610a;
+        --p1-bg:#e2f2f3; --p2-bg:#e3ebfd; --p3-bg:#efe7fd; --p4-bg:#fbeedd;
+        --shadow:0 10px 30px rgba(22,45,90,.10);
+        --dot:#dbe4f2;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d1420; --panel:#16202f; --ink:#e8eef7; --ink-2:#a9b8cf; --ink-3:#7286a3;
+          --line:#2a3a52; --arrow:#6f9bef; --arrow-soft:#33507e;
+          --p1:#2fb3bf; --p2:#6f9bef; --p3:#b18cff; --p4:#eda254;
+          --p1-bg:#12333a; --p2-bg:#1a2c4d; --p3-bg:#2b2145; --p4-bg:#3d2a14;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+          --dot:#1d2a3f;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        line-height:1.65; -webkit-font-smoothing:antialiased;
+      }
+      .wrap{max-width:1460px;margin:0 auto;padding:28px 22px 56px}
+      header{margin-bottom:18px}
+      h1{
+        font-family:"Noto Serif SC",serif; font-weight:900; letter-spacing:.01em;
+        font-size:clamp(28px,4.4vw,44px); line-height:1.2; margin:0 0 8px;
+      }
+      h1 .accent{color:var(--arrow)}
+      .sub{color:var(--ink-2); font-size:15px; margin:0; max-width:860px}
+      .sub a{color:var(--arrow); text-underline-offset:3px}
+      .toolbar{
+        display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:18px 0 14px;
+      }
+      .pill{
+        appearance:none; border:1.5px solid var(--line); background:var(--panel); color:var(--ink-2);
+        border-radius:999px; padding:7px 16px; font:inherit; font-size:14px; font-weight:700;
+        cursor:pointer; transition:all .15s; min-height:38px;
+      }
+      .pill:hover{border-color:var(--ink-3); color:var(--ink)}
+      .pill[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+      .pill .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+      .progress{margin-left:auto; color:var(--ink-3); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums}
+      .progress b{color:var(--arrow); font-size:16px}
+
+      .layout{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:20px; align-items:start}
+      /* ---------- graph ---------- */
+      .graph-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:20px;
+        box-shadow:var(--shadow); padding:10px 6px 4px; overflow:hidden;
+      }
+      .graph{
+        position:relative; height:800px;
+        background-image:radial-gradient(var(--dot) 1.3px, transparent 1.3px);
+        background-size:26px 26px; border-radius:14px;
+      }
+      .graph svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+      .edge{fill:none; stroke:var(--arrow-soft); stroke-width:2; transition:stroke .15s, opacity .15s}
+      .edge.hot{stroke:var(--arrow); stroke-width:2.8}
+      .edge.dim{opacity:.25}
+      .edge-label{font-size:11.5px; fill:var(--ink-3); font-weight:700; paint-order:stroke; stroke:var(--panel); stroke-width:4px}
+      .edge-label.hot{fill:var(--arrow)}
+      .node{
+        position:absolute; transform:translate(-50%,-50%); width:158px; min-height:58px;
+        appearance:none; cursor:pointer; text-align:center; font:inherit;
+        background:var(--panel); border:2px solid var(--nc); border-radius:14px;
+        padding:7px 8px 6px; color:var(--ink); transition:all .15s; z-index:2;
+        box-shadow:0 3px 10px rgba(22,45,90,.08);
+      }
+      .node:hover{transform:translate(-50%,-50%) translateY(-2px); box-shadow:0 8px 18px rgba(22,45,90,.16)}
+      .node .nm{display:block; font-weight:900; font-size:16.5px; line-height:1.25; letter-spacing:.01em}
+      .node .kw{display:block; font-size:11.5px; color:var(--ink-3); font-weight:500; line-height:1.35; margin-top:1px}
+      .node .yr{
+        position:absolute; top:-10px; right:8px; font-family:ui-monospace,Menlo,monospace;
+        font-size:10.5px; font-weight:700; color:#fff; background:var(--nc);
+        border-radius:999px; padding:0 7px; line-height:18px;
+      }
+      .node .seen{
+        position:absolute; top:-9px; left:8px; width:18px; height:18px; border-radius:50%;
+        background:var(--nc); color:#fff; font-size:11px; line-height:18px; display:none;
+      }
+      .node.visited .seen{display:block}
+      .node.selected{background:var(--nc); color:#fff; box-shadow:0 10px 24px rgba(22,45,90,.28)}
+      .node.selected .kw{color:rgba(255,255,255,.85)}
+      .node.neighbor{box-shadow:0 0 0 3px var(--nc-bg), 0 6px 16px rgba(22,45,90,.14)}
+      .node.faded{opacity:.32}
+      .node:focus-visible{outline:3px solid var(--arrow); outline-offset:2px}
+      .graph-note{color:var(--ink-3); font-size:12.5px; text-align:center; padding:8px 12px 10px; margin:0}
+
+      /* ---------- detail ---------- */
+      .detail{
+        position:sticky; top:16px; background:var(--panel); border:1px solid var(--line);
+        border-radius:20px; box-shadow:var(--shadow); overflow:hidden;
+      }
+      .d-head{padding:20px 22px 16px; background:var(--dc-bg); border-bottom:1px solid var(--line)}
+      .d-phase{font-size:12px; font-weight:900; letter-spacing:.14em; color:var(--dc); margin:0 0 4px}
+      .d-name{font-family:"Noto Serif SC",serif; font-size:30px; font-weight:900; margin:0; line-height:1.25}
+      .d-title{font-size:13px; color:var(--ink-2); margin:6px 0 0; font-style:italic}
+      .d-meta{font-size:13px; color:var(--ink-2); margin:4px 0 0}
+      .d-tag{
+        margin:14px 0 0; font-size:16.5px; font-weight:700; line-height:1.55;
+        border-left:4px solid var(--dc); padding-left:12px;
+      }
+      .d-body{padding:6px 22px 18px}
+      .sec{padding:13px 0 2px; border-bottom:1px dashed var(--line)}
+      .sec:last-child{border-bottom:none}
+      .sec h3{
+        margin:0 0 5px; font-size:13px; font-weight:900; letter-spacing:.12em; color:var(--dc);
+        display:flex; align-items:center; gap:8px;
+      }
+      .sec h3 .no{
+        width:20px;height:20px;border-radius:50%;background:var(--dc);color:#fff;
+        font-size:11.5px; display:inline-flex; align-items:center; justify-content:center; letter-spacing:0;
+      }
+      .sec p{margin:0 0 10px; font-size:15px; color:var(--ink)}
+      .sec p b{color:var(--ink)}
+      .rel-row{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 12px}
+      .rel-row .lab{font-size:12.5px; color:var(--ink-3); font-weight:700; align-self:center}
+      .chip{
+        appearance:none; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+        border:1.5px solid var(--line); background:var(--bg); color:var(--ink);
+        border-radius:999px; padding:5px 13px; min-height:36px; transition:all .15s;
+      }
+      .chip:hover{border-color:var(--arrow); color:var(--arrow)}
+      .d-links{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+      .d-links a{
+        display:inline-flex; align-items:center; min-height:38px; padding:6px 15px; border-radius:999px;
+        background:var(--dc); color:#fff; text-decoration:none; font-size:14px; font-weight:700;
+      }
+      .d-nav{display:flex; justify-content:space-between; gap:10px; padding:14px 22px 18px; border-top:1px solid var(--line)}
+      .d-nav button{
+        appearance:none; font:inherit; font-size:14px; font-weight:700; cursor:pointer; min-height:40px;
+        border:1.5px solid var(--line); background:var(--panel); color:var(--ink-2);
+        border-radius:12px; padding:7px 16px; transition:all .15s;
+      }
+      .d-nav button:hover:not(:disabled){border-color:var(--arrow); color:var(--arrow)}
+      .d-nav button:disabled{opacity:.35; cursor:default}
+
+      /* overview (default detail) */
+      .stage-list{display:grid; gap:10px; margin-top:14px}
+      .stage-item{
+        appearance:none; font:inherit; text-align:left; cursor:pointer; width:100%;
+        border:1.5px solid var(--line); border-left:6px solid var(--sc); border-radius:14px;
+        background:var(--panel); padding:12px 16px; color:var(--ink); transition:all .15s;
+      }
+      .stage-item:hover{border-color:var(--sc); transform:translateX(3px)}
+      .stage-item .st{font-weight:900; font-size:16px}
+      .stage-item .st span{color:var(--sc); font-family:ui-monospace,Menlo,monospace; font-size:12.5px; margin-left:8px}
+      .stage-item .sd{display:block; font-size:13.5px; color:var(--ink-2); margin-top:2px; line-height:1.55}
+
+      /* ---------- bottom strip ---------- */
+      .strip{margin-top:22px; background:var(--panel); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); padding:22px 24px}
+      .strip h2{font-family:"Noto Serif SC",serif; font-size:21px; font-weight:900; margin:0 0 4px}
+      .strip .lead{color:var(--ink-2); font-size:14.5px; margin:0 0 16px}
+      .collapse-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px}
+      .cg{
+        appearance:none; font:inherit; text-align:left; cursor:pointer; color:var(--ink);
+        border:1.5px solid var(--line); border-radius:16px; background:var(--bg); padding:14px 15px;
+        transition:all .15s;
+      }
+      .cg:hover{border-color:var(--arrow); transform:translateY(-2px)}
+      .cg .t{font-weight:900; font-size:15.5px; display:block}
+      .cg .who{display:block; font-size:12.5px; color:var(--arrow); font-weight:700; margin:3px 0 6px}
+      .cg .d{display:block; font-size:13px; color:var(--ink-2); line-height:1.55}
+      footer{margin-top:26px; color:var(--ink-3); font-size:13.5px; display:flex; flex-wrap:wrap; gap:8px 22px}
+      footer a{color:var(--arrow); text-underline-offset:3px; display:inline-flex; align-items:center; min-height:32px}
+
+      @media (max-width:1080px){
+        .layout{grid-template-columns:1fr}
+        .detail{position:static}
+        .collapse-grid{grid-template-columns:repeat(2,1fr)}
+      }
+      @media (max-width:640px){
+        .wrap{padding:20px 13px 44px}
+        .graph{height:1500px}
+        .node{width:132px; min-height:56px; padding:6px 6px 5px}
+        .node .nm{font-size:15px}
+        .node .kw{font-size:11px}
+        .edge-label{display:none}
+        .progress{margin-left:0; width:100%}
+        .collapse-grid{grid-template-columns:1fr}
+        .d-name{font-size:26px}
+        .strip{padding:18px 16px}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>对比学习<span class="accent">谱系图</span></h1>
+        <p class="sub">
+          按李沐《<a href="https://www.bilibili.com/video/BV19S4y1M7hm/?share_source=copy_web&vd_source=666328449a5584daefef5155e4278ade" target="_blank" rel="noopener">对比学习论文综述</a>》结尾手绘的总结图复刻：箭头表示「影响 / 演进」关系。
+          点任意一块，右边（手机上在下方）会出现这篇工作的解读——它解决什么问题、核心想法是什么、和前作什么关系。
+        </p>
+        <div class="toolbar" id="toolbar" role="group" aria-label="按阶段筛选">
+          <button class="pill" data-phase="0" aria-pressed="true">全部</button>
+          <button class="pill" data-phase="1" aria-pressed="false"><span class="dot" style="background:var(--p1)"></span>百花齐放</button>
+          <button class="pill" data-phase="2" aria-pressed="false"><span class="dot" style="background:var(--p2)"></span>CV 双雄</button>
+          <button class="pill" data-phase="3" aria-pressed="false"><span class="dot" style="background:var(--p3)"></span>不用负样本</button>
+          <button class="pill" data-phase="4" aria-pressed="false"><span class="dot" style="background:var(--p4)"></span>Transformer</button>
+          <span class="progress" id="progress">已看 <b>0</b> / 19</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="graph-card" aria-label="对比学习谱系图">
+          <div class="graph" id="graph">
+            <svg id="edges" aria-hidden="true">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" style="fill:var(--arrow-soft)"></path>
+                </marker>
+                <marker id="ah-hot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" style="fill:var(--arrow)"></path>
+                </marker>
+              </defs>
+              <g id="edgeLayer"></g>
+              <g id="labelLayer"></g>
+            </svg>
+          </div>
+          <p class="graph-note">箭头方向 = 谁影响了谁。选中一个节点时，它的「前作」和「后作」会被高亮。</p>
+        </section>
+
+        <aside class="detail" id="detail" aria-live="polite"></aside>
+      </div>
+
+      <section class="strip">
+        <h2>一条暗线：怎么防止模型「塌缩」？</h2>
+        <p class="lead">
+          如果只要求「同一张图的两个视角特征相同」，最省事的作弊法是所有图都输出同一个常数向量——损失为零，特征毫无用处，这叫<b>塌缩（collapse）</b>。
+          整张谱系图其实就是五种防塌缩答案的演进，点任意一张卡跳到代表作：
+        </p>
+        <div class="collapse-grid">
+          <button class="cg" data-goto="simclr1"><span class="t">负样本推开</span><span class="who">InstDisc · MoCo · SimCLR</span><span class="d">不同的图必须分得开，常数解直接被排除。代价：负样本要多、要一致。</span></button>
+          <button class="cg" data-goto="swav"><span class="t">聚类均衡分配</span><span class="who">DeepCluster · SwAV</span><span class="d">强迫样本均匀分到各个簇，不许全挤进一个簇。</span></button>
+          <button class="cg" data-goto="byol"><span class="t">预测 + stop-gradient</span><span class="who">BYOL · SimSiam</span><span class="d">一侧加预测头、另一侧截断梯度，靠不对称的训练动力学躲开塌缩。</span></button>
+          <button class="cg" data-goto="barlow"><span class="t">去相关（冗余削减）</span><span class="who">Barlow Twins</span><span class="d">让特征各维度互不重复，常数解满足不了这个约束。</span></button>
+          <button class="cg" data-goto="dino"><span class="t">centering + sharpening</span><span class="who">DINO</span><span class="d">教师输出先减均值再锐化，两个方向的塌缩互相抵消。</span></button>
+        </div>
+      </section>
+
+      <footer>
+        <a href="https://www.bilibili.com/video/BV19S4y1M7hm/?share_source=copy_web&vd_source=666328449a5584daefef5155e4278ade" target="_blank" rel="noopener">B 站原视频：对比学习论文综述【论文精读】</a>
+        <a href="https://titroupast.github.io/blog/posts/self-supervised-learning-overview" target="_blank" rel="noopener">博客：自监督学习整体发展进程</a>
+        <a href="https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/" target="_blank" rel="noopener">博客：MoCo 论文精读</a>
+      </footer>
+    </div>
+
+    <script>
+      var PHASES = {
+        1:{name:"第一阶段 · 百花齐放", color:"var(--p1)", bg:"var(--p1-bg)"},
+        2:{name:"第二阶段 · CV 双雄", color:"var(--p2)", bg:"var(--p2-bg)"},
+        3:{name:"第三阶段 · 不用负样本", color:"var(--p3)", bg:"var(--p3-bg)"},
+        4:{name:"第四阶段 · Transformer", color:"var(--p4)", bg:"var(--p4-bg)"}
+      };
+
+      /* x,y = desktop % ; mx,my = mobile % */
+      var NODES = [
+        {id:"instdisc", name:"InstDisc", kw:"memory bank", year:"2018", phase:1, x:11,y:7, mx:26,my:4,
+         title:"Unsupervised Feature Learning via Non-Parametric Instance-level Discrimination",
+         meta:"Wu, Xiong, Yu, Lin · CVPR 2018",
+         tag:"每张图自成一个类别：把「个体判别」定为代理任务，负样本存进一个大字典。",
+         problem:"2018 年前后自监督的主流是手工代理任务（拼图、旋转、着色），学到的特征有限。能不能换一个更通用的题目：不用标签，直接让模型学会区分每一张图？",
+         idea:"个体判别（instance discrimination）：每张图就是一个类别，它的增强版本是正样本，其他所有图都是负样本。模型要在一大堆图里认出「这张的另一面」，就必须学到语义特征。",
+         how:"负样本太多，没法每步都现算，于是维护一个 memory bank——把全数据集每张图的特征向量存下来当字典，训练时查表取负样本，当前图的特征算完再更新回字典。",
+         relation:"谱系图的源头之一。它提出的问题（负样本从哪来、字典怎么维护）直接催生了 MoCo；「每张图一个类」的设定被后面几乎所有方法继承。",
+         conclusion:"证明了个体判别这条路走得通。但 memory bank 里的特征是不同时刻的旧模型算的，彼此不一致（字典大但「过期」），这正是 MoCo 要修的毛病。"},
+
+        {id:"invaspread", name:"InvaSpread", kw:"端到端 · batch 内对比", year:"2019", phase:1, x:34,y:7, mx:74,my:4,
+         title:"Unsupervised Embedding Learning via Invariant and Spreading Instance Feature",
+         meta:"Ye, Zhang, Yuen, Chang · CVPR 2019",
+         tag:"不存字典了：正负样本全在当前 mini-batch 里，端到端训练。",
+         problem:"InstDisc 的 memory bank 特征不一致、更新滞后。能不能像普通分类训练一样，负样本就在手边、特征全是当前模型现算的？",
+         idea:"两个词就是全部主张：invariant（同一张图的增强特征要不变）+ spreading（不同图的特征要在空间里摊开）。负样本直接取同一个 mini-batch 里的其他图。",
+         how:"一个共享编码器同时编码原图和增强图，用 softmax 形式的对比损失拉近正样本、推开 batch 内的负样本，全程端到端反向传播，没有字典、没有额外结构。",
+         relation:"它是 SimCLR 的直系前身：SimCLR 本质上就是把这套端到端框架做到极致（强增强 + MLP 投影头 + 大 batch）。",
+         conclusion:"证明了端到端可行、特征一致性好；但字典大小被 batch 绑死，负样本不够多，效果受限。MoCo 和 SimCLR 正是分别从「放大字典」和「放大 batch」两个方向回答它。"},
+
+        {id:"cpc1", name:"CPC v1", kw:"预测未来特征", year:"2018", phase:1, x:56,y:7, mx:26,my:33.5,
+         title:"Representation Learning with Contrastive Predictive Coding",
+         meta:"van den Oord, Li, Vinyals · arXiv 2018（DeepMind）",
+         tag:"不比对同一张图，而是用上文预测下文的特征——对比学习与「预测」第一次合流。",
+         problem:"语音、文本、图像有一个共同结构：上下文之间有可预测的规律。能不能不预测原始像素/波形（太细碎），只预测「特征层面的未来」？",
+         idea:"对比预测编码：编码器把输入压成特征，自回归模型汇总上下文，再去预测未来位置的特征；预测对不对，用对比损失判断——在一堆负样本里挑出真正的未来特征。",
+         how:"图像上把图切成 patch 网格，用上面几行的特征预测下面几行的特征，负样本从其他位置/其他图采样。InfoNCE 损失正出自这篇。",
+         relation:"独立支线，但它贡献了 InfoNCE 这个后来统治对比学习的损失形式，也把「预测特征而非像素」的思想埋了下去（多年后 I-JEPA 与之呼应）。",
+         conclusion:"在语音上大获成功，图像上效果一般（线性分类约 48.7%）。方法没问题，是实现细节没调好——这为 CPC v2 的「翻案」留了空间。"},
+
+        {id:"cmc", name:"CMC", kw:"多视角对比", year:"2020", phase:1, x:74,y:7, mx:74,my:33.5,
+         title:"Contrastive Multiview Coding",
+         meta:"Tian, Krishnan, Isola · ECCV 2020",
+         tag:"正样本不止「增强图」：同一场景的不同视角（亮度/色度、深度、语义图）互为正样本。",
+         problem:"之前的正样本都是同一张图的人工增强。但现实里一个场景天然有多个视角：颜色、深度、法线……能不能让这些视角互相预测，学到跨视角共享的语义？",
+         idea:"多视角对比：把图像拆成不同通道组（如 Lab 色彩空间的 L 与 ab），每个视角一个编码器，最大化不同视角特征之间的互信息——共享的那部分信息正是场景语义。",
+         how:"多个编码器并行，对任意两个视角做对比损失（正样本是同一场景的另一视角，负样本是其他场景）。视角越多，约束越强。",
+         relation:"它把「视角」这个概念一般化了：增强只是造视角的一种方式。后来 CLIP 把图文当作两个视角做对比，思想源头可以追到这里。InfoMin 则是同一作者对「视角该怎么选」的追问。",
+         conclusion:"证明了多视角、多模态对比的可行性，视角越丰富特征越好。它留下的真问题是：两个视角到底该共享多少信息？"},
+
+        {id:"deepcluster", name:"DeepCluster", kw:"聚类造伪标签", year:"2018", phase:1, x:91,y:7, mx:26,my:53,
+         title:"Deep Clustering for Unsupervised Learning of Visual Features",
+         meta:"Caron, Bojanowski, Joulin, Douze · ECCV 2018（Facebook AI）",
+         tag:"没有标签就自己造：聚类出伪标签，再当分类任务训练，交替进行。",
+         problem:"分类训练需要标签，但标签贵。能不能让模型先给自己的特征分组，把组号当伪标签，再用它监督自己？",
+         idea:"交替优化：用当前特征对全数据集做 k-means 聚类得到伪标签 → 把伪标签当真实类别训练分类器 → 特征变好后重新聚类。聚类和表征互相喂养、一起变好。",
+         how:"每轮先扫一遍全数据集提取特征并聚类，再训若干步；为防所有样本挤进一个簇，采样时按簇均衡抽取、空簇重新初始化。",
+         relation:"聚类路线的开山之作，SwAV 是它的在线化版本。「伪标签自训练」的思想后来在半监督、蒸馏里反复出现。",
+         conclusion:"证明了聚类伪标签能学出像样的特征，但每轮要扫全数据集做离线聚类，又慢又不稳定——SwAV 把这一步搬进了每个 batch 里。"},
+
+        {id:"moco1", name:"MoCo v1", kw:"队列 + 动量编码器", year:"2020", phase:2, x:11,y:24, mx:26,my:13.5,
+         title:"Momentum Contrast for Unsupervised Visual Representation Learning",
+         meta:"He, Fan, Wu, Xie, Girshick · CVPR 2020",
+         tag:"把对比学习看作字典查询：队列让字典又大、动量编码器让字典又一致。",
+         problem:"InstDisc 字典大但特征过期不一致，InvaSpread 特征一致但字典被 batch 限制。字典能不能同时做到「大」和「一致」？",
+         idea:"两个零件对症下药：负样本放进一个先进先出的队列（字典大小与 batch 解耦，可达 65536）；key 编码器不用梯度更新，而是 query 编码器的动量滑动平均，变化足够慢，队列里的特征就近似一致。",
+         how:"query 正常反向传播，key 编码器以 m=0.999 的动量跟随；每步把当前 batch 的 key 入队、最旧的出队；InfoNCE 损失让 query 在队列里认出自己的正样本。还用了 shuffled BN 防止 batch 内信息泄漏作弊。",
+         relation:"直接继承 InstDisc 的个体判别 + 大字典，修掉它的一致性问题；与 SimCLR 是同期双雄，互相借鉴催生了各自的 v2。",
+         conclusion:"自监督特征第一次在下游检测/分割上全面超过 ImageNet 监督预训练，终结了「监督预训练不可替代」的时代。动量编码器后来成了自监督的标配零件。",
+         link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
+
+        {id:"simclr1", name:"SimCLR v1", kw:"强增强 + MLP 投影头", year:"2020", phase:2, x:34,y:24, mx:74,my:13.5,
+         title:"A Simple Framework for Contrastive Learning of Visual Representations",
+         meta:"Chen, Kornblith, Norouzi, Hinton · ICML 2020（Google）",
+         tag:"框架简单到极致，靠强数据增强、投影头和大 batch 把效果堆上去。",
+         problem:"InvaSpread 的端到端框架是对的，但效果不够。问题出在哪——是框架不行，还是配方没调对？",
+         idea:"系统性地把每个零件做对：随机裁剪+颜色抖动组合的强增强是关键（单靠裁剪，模型会用颜色分布作弊）；编码器后加一个 MLP 投影头，对比损失在投影空间算，下游用投影前的特征。",
+         how:"batch 里每张图造两个增强视角，2N 个视角互相对比（NT-Xent 损失），负样本就是 batch 里的其他视角。代价是 batch 要开到 4096 甚至 8192 才有足够负样本。",
+         relation:"InvaSpread 的直系升级；它的强增强 + MLP 投影头被 MoCo v2 借走，它的「要不要负样本」被 BYOL 质疑——谱系图上三条箭头都从它出发。",
+         conclusion:"线性评估追平监督基线，证明了「增强方式决定学到什么」。但大 batch 门槛极高，普通实验室玩不起，这正是 MoCo 路线受欢迎的原因。"},
+
+        {id:"moco2", name:"MoCo v2", kw:"借 SimCLR 的配方", year:"2020", phase:2, x:11,y:43, mx:26,my:23,
+         title:"Improved Baselines with Momentum Contrastive Learning",
+         meta:"Chen, Fan, Girshick, He · arXiv 2020",
+         tag:"MoCo 的骨架 + SimCLR 的配方：小 batch 也能打平 SimCLR。",
+         problem:"SimCLR 证明了强增强和 MLP 投影头很有效，但它需要 4096 的大 batch。能不能把这些好配方装到 MoCo 的队列框架上，兼得两者？",
+         idea:"几乎不改架构，只做移植：给 MoCo 加上 SimCLR 的 MLP 投影头和更强的数据增强（颜色抖动、模糊），训练轮数拉长。",
+         how:"队列 + 动量编码器原样保留，batch 只要 256。对比损失改在投影头输出上计算，温度系数等细节对齐 SimCLR 的调参结论。",
+         relation:"双雄互相借鉴的标志性一幕：SimCLR 的配方进了 MoCo，MoCo 的动量思想后来也进了 SimCLR v2 和 BYOL。",
+         conclusion:"以 1/16 的 batch 达到甚至超过 SimCLR 的效果，成为当时最实用的对比学习基线。「好配方可以跨框架移植」本身就是重要结论。",
+         link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
+
+        {id:"simclr2", name:"SimCLR v2", kw:"大模型 + 半监督", year:"2020", phase:2, x:34,y:43, mx:74,my:23,
+         title:"Big Self-Supervised Models are Strong Semi-Supervised Learners",
+         meta:"Chen, Kornblith, Swersky, Norouzi, Hinton · NeurIPS 2020",
+         tag:"自监督预训练的大模型，只用 1% 标签微调就能打平全监督。",
+         problem:"SimCLR v1 证明了无标签能学特征，但真实场景里往往有少量标签。预训练 + 少量标签，到底能走多远？",
+         idea:"三步走：先无标签预训练一个大模型（更大的 ResNet、更深的投影头，且下游取投影头中间层的特征）；再用少量标签微调；最后用微调好的模型给无标签数据打伪标签、蒸馏出一个小模型。",
+         how:"投影头加深到 3 层并使用中间层输出做下游特征（越靠近损失的层越「为对比而生」、越丢信息）；自训练蒸馏把大模型的知识压回小模型。",
+         relation:"SimCLR 路线从「纯自监督」转向「自监督 + 半监督」的转折点，和 CPC v2、InfoMin 一起把战场推向少标签场景。",
+         conclusion:"只用 1% 的 ImageNet 标签就接近全监督效果。「先无标签预训练、再少量标签微调」从此成为默认范式，至今未变。"},
+
+        {id:"cpc2", name:"CPC v2", kw:"大模型 + 修细节", year:"2020", phase:2, x:56,y:24, mx:74,my:43,
+         title:"Data-Efficient Image Recognition with Contrastive Predictive Coding",
+         meta:"Hénaff et al. · ICML 2020（DeepMind）",
+         tag:"CPC 思想没错，是实现没调好：放大模型、换归一化、堵住作弊通道，效果暴涨。",
+         problem:"CPC v1 在图像上只有约 48.7% 的线性分类精度，远不如 MoCo/SimCLR。是「预测未来特征」这个想法不行，还是细节没做好？",
+         idea:"逐项排查作弊通道：BatchNorm 会泄漏 batch 统计信息让模型抄近路，换成 LayerNorm；patch 之间有低层纹理线索可作弊，给每个 patch 独立做强增强堵住；同时把编码器放大。",
+         how:"更大的 ResNet、四个方向都做预测、patch 级独立增强。任务不变，纯靠把「捷径」一条条堵死，逼模型学语义。",
+         relation:"CPC 支线的翻案之作，也呼应了同期所有方法的共同教训：自监督任务的设计，本质是防作弊设计。",
+         conclusion:"线性分类从 48.7% 跳到 71.5%，少标签场景下用 2–5 倍更少的标签。证明预测式路线和对比式路线同样能打。"},
+
+        {id:"infomin", name:"InfoMin", kw:"视角该共享多少信息", year:"2020", phase:2, x:74,y:24, mx:74,my:53,
+         title:"What Makes for Good Views for Contrastive Learning?",
+         meta:"Tian, Sun, Poole, Krishnan, Schmid, Isola · NeurIPS 2020",
+         tag:"好视角 = 只共享任务需要的那点信息，多一分都是噪声。",
+         problem:"CMC 说视角越多越好、SimCLR 说增强越强越好。但增强到底多强才对？两个视角共享的信息量，有没有一个最优点？",
+         idea:"InfoMin 原则：最优视角只共享「完成下游任务所必需的最小信息」。共享太多，模型学到颜色、纹理等无关细节；共享太少，任务相关的语义也被扔掉。性能对互信息是一条倒 U 曲线。",
+         how:"用对比损失本身估计两视角的互信息，系统改变增强强度/视角距离，画出倒 U 曲线；再按原则设计更激进的增强配方（InfoMin Aug）。",
+         relation:"CMC 作者对自己工作的理论追问：从「多视角有效」推进到「什么样的视角有效」。它解释了为什么 SimCLR 的强增强管用。",
+         conclusion:"按 InfoMin 原则设计的增强拿到当时最佳的 73.0% 线性评估。它给整个领域留下一句判语：视角即监督信号，增强方式决定模型学什么。"},
+
+        {id:"swav", name:"SwAV", kw:"在线聚类 + multi-crop", year:"2020", phase:2, x:91,y:43, mx:74,my:62.5,
+         title:"Unsupervised Learning of Visual Features by Contrasting Cluster Assignments",
+         meta:"Caron et al. · NeurIPS 2020（Facebook AI）",
+         tag:"不和负样本比，和「簇」比：一个视角预测另一个视角的聚类分配。",
+         problem:"DeepCluster 的离线聚类太慢；MoCo/SimCLR 要维护大量负样本。能不能把聚类搬进每个 batch，在线完成？",
+         idea:"维护一组可学习的原型（簇中心）。每个视角先算出自己属于各原型的软分配（用 Sinkhorn 算法强制均衡，不许全挤一个簇），然后交换预测：视角 A 的特征要预测出视角 B 的分配，反之亦然——Swapped Assignments between Views。",
+         how:"分配在 batch 内在线计算，不需要扫全数据集；再加 multi-crop：除 2 张大图外多裁几张小图参与训练，几乎免费地增加视角数量。",
+         relation:"DeepCluster 的在线化后代；multi-crop 技巧后来被 DINO 等大量借用。它已经不需要显式负样本，是通向 BYOL 阶段的桥。",
+         conclusion:"效果追平甚至超过同期对比方法，且训练更省。证明「和簇对比」与「和负样本对比」殊途同归，防塌缩靠的是分配均衡。"},
+
+        {id:"byol", name:"BYOL", kw:"不要负样本", year:"2020", phase:3, x:37,y:62, mx:26,my:72,
+         title:"Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning",
+         meta:"Grill et al. · NeurIPS 2020（DeepMind）",
+         tag:"把负样本整个扔掉：在线网络预测目标网络的特征，居然不塌缩。",
+         problem:"所有对比方法都靠负样本防塌缩，但负样本带来大 batch、大队列、假负样本（同类图被当负样本推开）等一堆麻烦。负样本真的是必需的吗？",
+         idea:"把「匹配」换成「预测」：在线网络（编码器+投影头+预测头）去预测目标网络对另一视角的投影特征；目标网络不反向传播，而是靠动量滑动平均缓慢跟随在线网络。",
+         how:"损失只是预测向量与目标向量的余弦距离，没有任何推开项。不对称结构（只有在线侧有预测头）+ stop-gradient + 动量目标，三者共同避免了常数解。",
+         relation:"从 SimCLR 出发砍掉负样本，是谱系图上最激进的一刀。它立刻引发「为什么不塌缩」的争论——BN Blog 和 BYOL v2 就是这场争论的正反方。",
+         conclusion:"效果超过同期所有对比方法（线性评估约 74.3%）。它证明负样本不是必需品，把研究问题从「怎么找负样本」扭转为「塌缩到底被什么阻止」。"},
+
+        {id:"bnblog", name:"BN Blog", kw:"质疑：BN 在偷偷对比", year:"2020", phase:3, x:60,y:62, mx:74,my:72,
+         title:"Understanding Self-Supervised and Contrastive Learning with BYOL（博客）",
+         meta:"Untitled AI 团队 · 2020 年 8 月博客",
+         tag:"复现 BYOL 时发现：去掉 BatchNorm，模型立刻塌缩——负样本可能藏在 BN 里。",
+         problem:"BYOL 声称不用负样本，但 BatchNorm 会在 batch 内混合所有样本的统计量。这会不会就是隐藏的对比信号，BYOL 其实在偷偷用负样本？",
+         idea:"做消融实验：把投影头/预测头里的 BN 去掉或换成其他归一化，看 BYOL 还能不能学。结果是去掉 BN 后性能掉到接近随机，特征完全塌缩。",
+         how:"BN 的机制解释：归一化后 batch 内样本不可能全取同一个值（均值方差被钉住），这等于隐式地把样本彼此推开；梯度还通过 batch 统计量在样本间流动，泄漏了「其他图长什么样」。",
+         relation:"不是新方法，而是一篇有影响力的质疑博客。它逼着 BYOL 作者亲自下场反驳，产出了 BYOL v2。",
+         conclusion:"结论当时看很有说服力：BN 至少是 BYOL 不塌缩的关键一环。但「BN 重要」不等于「BN 在做对比」——这个区分正是下一场交锋的焦点。"},
+
+        {id:"byol2", name:"BYOL v2", kw:"无 BN 也能学", year:"2020", phase:3, x:85,y:62, mx:26,my:81.5,
+         title:"BYOL Works Even Without Batch Statistics",
+         meta:"Richemond et al.（BYOL 原作者团队）· arXiv 2020",
+         tag:"作者反击：把 BN 换成不看 batch 的归一化，BYOL 照样学得好。",
+         problem:"BN Blog 的质疑如果成立，BYOL 的创新性就大打折扣：它不过是换了个地方藏负样本。能不能在完全不用 batch 统计量的情况下复现 BYOL？",
+         idea:"把所有 BN 换成 GroupNorm + Weight Standardization——两者都只在单个样本内部计算，batch 内样本之间没有任何信息流动，隐式对比无从谈起。",
+         how:"其余配方不变，重新训练并做线性评估，与原版 BYOL 对比。",
+         relation:"对 BN Blog 的直接回应，谱系图上少见的「博客 vs 论文」回合。李沐把它标为 BYOL v2，指这个改进/澄清版。",
+         conclusion:"无 batch 统计版拿到 73.9%，与原版 74.3% 几乎持平。证明 BN 不是必需品、隐式对比假说不成立——BYOL 的防塌缩另有其因（预测头 + stop-gradient + 动量目标的动力学）。"},
+
+        {id:"simsiam", name:"SimSiam", kw:"极简孪生网络", year:"2021", phase:3, x:37,y:80, mx:26,my:91,
+         title:"Exploring Simple Siamese Representation Learning",
+         meta:"Chen & He · CVPR 2021",
+         tag:"BYOL 再砍一刀：动量编码器也不要，只剩预测头 + stop-gradient。",
+         problem:"BYOL 不塌缩的原因众说纷纭：是动量目标？预测头？BN？能不能逐个拆掉零件，看看到底哪个是必需的？",
+         idea:"最简孪生结构：两个分支共享权重，一侧加预测头，另一侧 stop-gradient（截断梯度）。没有负样本、没有动量编码器、没有大 batch。",
+         how:"系统消融表明：stop-gradient 是生死线，去掉就塌缩；预测头学习率等优化细节对成败影响很大。作者提出解释：这本质上类似 EM 算法——一侧先「猜」目标特征，另一侧再去拟合，交替优化。",
+         relation:"何恺明对 BYOL 的解剖与简化，也是 CNN 对比学习的收官之作。它的 predictor 被 MoCo v3 借走，stop-gradient 思想流进 DINO 一代。",
+         conclusion:"用最简结构达到接近 BYOL 的效果，把「防塌缩」的答案收敛到 stop-gradient + 预测头。它也说明：很多复杂机制是历史包袱，不是必需品。"},
+
+        {id:"barlow", name:"Barlow Twins", kw:"冗余削减", year:"2021", phase:3, x:60,y:80, mx:74,my:81.5,
+         title:"Barlow Twins: Self-Supervised Learning via Redundancy Reduction",
+         meta:"Zbontar, Jing, Misra, LeCun, Deny · ICML 2021",
+         tag:"不比样本、比维度：让两个视角的特征互相关矩阵变成单位阵。",
+         problem:"BYOL/SimSiam 靠训练动力学躲塌缩，原理说不清。能不能写一个损失函数，从数学上直接禁止塌缩？",
+         idea:"源自神经科学家 Barlow 的冗余削减假说：好的表征各维度应互不重复。计算两个视角特征的互相关矩阵，要求对角线为 1（同一维度跨视角一致）、非对角线为 0（不同维度互不相关）。",
+         how:"特征先按 batch 归一化，再算 d×d 互相关矩阵，损失 = 对角项 (1−Cii)² + λ·非对角项 Cij²。常数解会让相关矩阵退化，天然被排除。",
+         relation:"谱系图上的独立节点：不接任何前作的箭头，因为它换了一条防塌缩路线——不靠负样本、不靠不对称结构，靠显式正则项。后来 VICReg 沿这条路继续。",
+         conclusion:"效果与 BYOL 相当，且原理清晰、对 batch 大小更鲁棒。它证明防塌缩可以是「写进损失的约束」，不必是「涌现的动力学」。"},
+
+        {id:"moco3", name:"MoCo v3", kw:"对比学习上 ViT", year:"2021", phase:4, x:11,y:93, mx:74,my:91,
+         title:"An Empirical Study of Training Self-Supervised Vision Transformers",
+         meta:"Chen, Xie, He · ICCV 2021",
+         tag:"把 MoCo 搬上 Vision Transformer，并解决 ViT 自监督训练不稳定的问题。",
+         problem:"ViT 出来后，骨干网络要从 CNN 换成 Transformer。但 ViT 做自监督对比训练时精度会中途暴跌（不稳定），是怎么回事？",
+         idea:"MoCo 框架适配 ViT：去掉队列、改用大 batch 内负样本，加入 SimSiam 的预测头；关键发现是训练不稳定源于 patch 投影层，随机冻结这一层即可治好。",
+         how:"动量编码器保留，预测头加在 query 侧；系统研究了 batch、学习率、权重衰减对 ViT 自监督的影响，给出一套稳定配方。",
+         relation:"两条线在此汇合：MoCo 家族的纵线（v1→v2→v3）与 SimSiam 的 predictor 横线。它和 DINO 一起开启 Transformer 自监督时代。",
+         conclusion:"证明对比学习在 ViT 上同样有效、且能随模型规模持续变好。后来 MAE 出现后，掩码路线与对比路线在 ViT 上长期并存、互相融合。",
+         link:{href:"https://titroupast.github.io/blog/posts/he_cvpr2020_momentum-contrast/", text:"博客精读：MoCo 逐段解读 + 伪代码"}},
+
+        {id:"dino", name:"DINO", kw:"自蒸馏 · 教师-学生", year:"2021", phase:4, x:37,y:93, mx:26,my:96.5,
+         title:"Emerging Properties in Self-Supervised Vision Transformers",
+         meta:"Caron et al. · ICCV 2021（Facebook AI）",
+         tag:"学生追教师的输出分布；训完的 ViT 注意力图自己就把物体分割出来了。",
+         problem:"SimSiam/BYOL 的预测式框架能不能搬到 ViT 上？以及，换了骨干之后，自监督特征会不会出现 CNN 时代没有的新性质？",
+         idea:"自蒸馏：学生和教师结构相同，教师是学生的动量平均。教师只看全局裁剪、学生看全局+局部裁剪，学生去匹配教师输出的概率分布（交叉熵损失），相当于「用局部猜全局」。",
+         how:"防塌缩靠一对相反的操作：centering（教师输出减去滑动均值，防某一维独大）+ sharpening（低温度锐化，防输出变均匀），两者平衡恰好躲开两种塌缩。multi-crop 沿用 SwAV 的技巧。",
+         relation:"BYOL→SimSiam 这条「不用负样本」线的 ViT 续作：动量教师来自 BYOL，multi-crop 来自 SwAV。后来放大成 DINOv2，成为视觉基础模型的重要一支。",
+         conclusion:"最出圈的发现是涌现性质：DINO 训出的 ViT 注意力图无需任何标注就精确勾勒物体轮廓，kNN 分类强得惊人。表征学习从此和「基础模型」画上等号。"}
+      ];
+
+      /* 4th element: routing hint so long edges don't cross unrelated cards.
+         d = desktop curve bulge (px, + = right); m = mobile side-lane routing. */
+      var EDGES = [
+        ["instdisc","moco1"],["moco1","moco2"],
+        ["moco2","moco3",null,{m:{lane:"left",off:13,gap:42}}],
+        ["invaspread","simclr1"],["simclr1","simclr2"],
+        ["simclr1","moco2","借 MLP + 强增强"],
+        ["simclr1","byol","去掉负样本",{d:120,m:{lane:"right",off:13,gap:24}}],
+        ["byol","bnblog"],["bnblog","byol2"],
+        ["byol","simsiam",null,{m:{lane:"left",off:25,gap:24}}],
+        ["simsiam","dino"],["simsiam","moco3","借 predictor"],
+        ["cpc1","cpc2"],
+        ["cmc","infomin",null,{m:{lane:"right",off:25,gap:24}}],
+        ["deepcluster","swav"]
+      ];
+      var ORDER = ["instdisc","invaspread","cpc1","cmc","deepcluster","moco1","simclr1","cpc2","infomin","swav","moco2","simclr2","byol","bnblog","byol2","simsiam","barlow","moco3","dino"];
+
+      var byId = {};
+      NODES.forEach(function(n){ byId[n.id]=n; });
+      var parents = {}, children = {};
+      NODES.forEach(function(n){ parents[n.id]=[]; children[n.id]=[]; });
+      EDGES.forEach(function(e){ children[e[0]].push(e[1]); parents[e[1]].push(e[0]); });
+
+      var graph = document.getElementById("graph");
+      var detail = document.getElementById("detail");
+      var visited = {}, selected = null, phaseFilter = 0;
+      var nodeEls = {};
+
+      NODES.forEach(function(n){
+        var b = document.createElement("button");
+        b.className = "node"; b.type = "button";
+        b.setAttribute("aria-pressed","false");
+        b.setAttribute("aria-label", n.name + "，" + n.kw);
+        b.style.setProperty("--nc", PHASES[n.phase].color);
+        b.style.setProperty("--nc-bg", PHASES[n.phase].bg);
+        b.innerHTML = '<span class="seen">✓</span><span class="yr">'+n.year+'</span>' +
+                      '<span class="nm">'+n.name+'</span><span class="kw">'+n.kw+'</span>';
+        b.addEventListener("click", function(){ select(n.id, true); });
+        graph.appendChild(b);
+        nodeEls[n.id] = b;
+      });
+
+      function placeNodes(){
+        var mobile = window.innerWidth <= 640;
+        NODES.forEach(function(n){
+          var el = nodeEls[n.id];
+          el.style.left = (mobile ? n.mx : n.x) + "%";
+          el.style.top  = (mobile ? n.my : n.y) + "%";
+        });
+      }
+
+      function roundedPath(pts, r){
+        var d = "M"+pts[0][0]+","+pts[0][1];
+        for(var i=1;i<pts.length-1;i++){
+          var p0=pts[i-1], p1=pts[i], p2=pts[i+1];
+          var v1=[p1[0]-p0[0], p1[1]-p0[1]], v2=[p2[0]-p1[0], p2[1]-p1[1]];
+          var l1=Math.sqrt(v1[0]*v1[0]+v1[1]*v1[1])||1, l2=Math.sqrt(v2[0]*v2[0]+v2[1]*v2[1])||1;
+          var rr=Math.min(r, l1/2, l2/2);
+          d += " L"+(p1[0]-v1[0]/l1*rr)+","+(p1[1]-v1[1]/l1*rr);
+          d += " Q"+p1[0]+","+p1[1]+" "+(p1[0]+v2[0]/l2*rr)+","+(p1[1]+v2[1]/l2*rr);
+        }
+        var last=pts[pts.length-1];
+        d += " L"+last[0]+","+last[1];
+        return d;
+      }
+
+      function drawEdges(){
+        placeNodes();
+        var gr = graph.getBoundingClientRect();
+        var layer = document.getElementById("edgeLayer");
+        var labels = document.getElementById("labelLayer");
+        layer.innerHTML = ""; labels.innerHTML = "";
+        var mobile = window.innerWidth <= 640;
+        EDGES.forEach(function(e){
+          var a = nodeEls[e[0]].getBoundingClientRect();
+          var b = nodeEls[e[1]].getBoundingClientRect();
+          var x1 = a.left - gr.left + a.width/2, y1 = a.top - gr.top + a.height/2;
+          var x2 = b.left - gr.left + b.width/2, y2 = b.top - gr.top + b.height/2;
+          /* trim ends so arrow stops at card border */
+          var dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy) || 1;
+          var ux = dx/len, uy = dy/len;
+          var trimA = Math.min(a.width, a.height)/2 + 14, trimB = Math.min(b.width, b.height)/2 + 16;
+          var sx = x1 + ux*trimA*0.6, sy = y1 + uy*trimA + (Math.abs(uy)>0.6?6:0);
+          var ex = x2 - ux*trimB*0.6, ey = y2 - uy*trimB - (Math.abs(uy)>0.6?4:0);
+          var bend = Math.max(28, Math.abs(ey-sy)*0.45);
+          var route = e[3] || {};
+          var d, labelX = (sx+ex)/2, labelY = (sy+ey)/2 - 5;
+          if(mobile && route.m){
+            /* side-lane routing: down from source, along the margin, into target top */
+            var laneX = route.m.lane === "left" ? route.m.off : gr.width - route.m.off;
+            var gapY = (b.top - gr.top) - route.m.gap;
+            var pts = [
+              [x1, a.bottom - gr.top + 2],
+              [x1, a.bottom - gr.top + 20],
+              [laneX, a.bottom - gr.top + 20],
+              [laneX, gapY],
+              [x2, gapY],
+              [x2, b.top - gr.top - 7]
+            ];
+            d = roundedPath(pts, 14);
+          } else {
+            var bulge = (!mobile && route.d) ? route.d : 0;
+            d = "M"+sx+","+sy+" C"+(sx+bulge)+","+(sy+bend*(ey>=sy?1:-1))+" "+(ex+bulge)+","+(ey-bend*(ey>=sy?1:-1))+" "+ex+","+ey;
+            labelX += bulge * 1.02; if(bulge) labelY += 16;
+          }
+          var hot = selected && (e[0]===selected || e[1]===selected);
+          var dim = (selected && !hot) || (phaseFilter && byId[e[0]].phase!==phaseFilter && byId[e[1]].phase!==phaseFilter);
+          var p = document.createElementNS("http://www.w3.org/2000/svg","path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "edge" + (hot?" hot":"") + (dim?" dim":""));
+          p.setAttribute("marker-end", hot ? "url(#ah-hot)" : "url(#ah)");
+          layer.appendChild(p);
+          if(e[2] && !mobile){
+            var t = document.createElementNS("http://www.w3.org/2000/svg","text");
+            t.setAttribute("x", labelX); t.setAttribute("y", labelY);
+            t.setAttribute("text-anchor","middle");
+            t.setAttribute("class","edge-label" + (hot?" hot":""));
+            t.textContent = e[2];
+            labels.appendChild(t);
+          }
+        });
+      }
+
+      function esc(s){ return s; }
+
+      function chips(ids, label){
+        if(!ids.length) return "";
+        var h = '<span class="lab">'+label+'</span>';
+        ids.forEach(function(id){
+          h += '<button class="chip" data-goto="'+id+'">'+byId[id].name+'</button>';
+        });
+        return h;
+      }
+
+      function renderDetail(n){
+        var ph = PHASES[n.phase];
+        var idx = ORDER.indexOf(n.id);
+        var secs = [
+          ["它要解决的问题", n.problem],
+          ["核心想法", n.idea],
+          ["具体怎么做", n.how],
+          ["与前作的关系", n.relation],
+          ["关键结论", n.conclusion]
+        ];
+        var h = '<div class="d-head" style="--dc:'+ph.color+';--dc-bg:'+ph.bg+'">' +
+          '<p class="d-phase">'+ph.name+'</p>' +
+          '<h2 class="d-name">'+n.name+'</h2>' +
+          '<p class="d-title">'+n.title+'</p>' +
+          '<p class="d-meta">'+n.meta+'</p>' +
+          '<p class="d-tag">'+n.tag+'</p></div>';
+        h += '<div class="d-body" style="--dc:'+ph.color+'">';
+        secs.forEach(function(s,i){
+          h += '<div class="sec"><h3><span class="no">'+(i+1)+'</span>'+s[0]+'</h3><p>'+s[1]+'</p></div>';
+        });
+        var rel = chips(parents[n.id],"前作 ←") + chips(children[n.id],"后作 →");
+        if(rel) h += '<div class="rel-row" style="margin-top:14px">'+rel+'</div>';
+        else h += '<div class="rel-row" style="margin-top:14px"><span class="lab">独立节点：不接任何前作的箭头</span></div>';
+        if(n.link) h += '<div class="d-links"><a href="'+n.link.href+'" target="_blank" rel="noopener">'+n.link.text+' ↗</a></div>';
+        h += '</div>';
+        h += '<div class="d-nav">' +
+          '<button id="prevBtn" '+(idx<=0?"disabled":"")+'>← '+(idx>0?byId[ORDER[idx-1]].name:"")+'</button>' +
+          '<button id="nextBtn" '+(idx>=ORDER.length-1?"disabled":"")+'>'+(idx<ORDER.length-1?byId[ORDER[idx+1]].name:"")+' →</button></div>';
+        detail.innerHTML = h;
+        bindGoto(detail);
+        var pv = document.getElementById("prevBtn"), nx = document.getElementById("nextBtn");
+        if(pv && idx>0) pv.addEventListener("click", function(){ select(ORDER[idx-1], false); });
+        if(nx && idx<ORDER.length-1) nx.addEventListener("click", function(){ select(ORDER[idx+1], false); });
+      }
+
+      function renderOverview(){
+        var stages = [
+          [1,"百花齐放","2018 – 2019 中","方法、模型、目标函数都没统一：个体判别、多视角、预测未来、聚类……各显神通。","instdisc"],
+          [2,"CV 双雄","2019 末 – 2020 中","MoCo 与 SimCLR 两条线高速互借配方，ImageNet 成绩几乎每月刷新；CPC、CMC 的续作和 SwAV 也在这一波。","moco1"],
+          [3,"不用负样本","2020 – 2021","BYOL 砍掉负样本引发「为什么不塌缩」的大讨论，SimSiam、Barlow Twins 给出不同答案。","byol"],
+          [4,"Transformer","2021","骨干换成 ViT：MoCo v3 与 DINO 把对比/自蒸馏带进 Transformer 时代。","dino"]
+        ];
+        var h = '<div class="d-head" style="--dc:var(--arrow);--dc-bg:var(--p2-bg)">' +
+          '<p class="d-phase">导读</p><h2 class="d-name">怎么读这张图</h2>' +
+          '<p class="d-tag">19 个节点、4 个阶段。主线只有一个问题：负样本从哪来、要不要负样本、最后换什么骨干。</p></div>';
+        h += '<div class="d-body"><div class="stage-list">';
+        stages.forEach(function(s){
+          h += '<button class="stage-item" data-goto="'+s[4]+'" style="--sc:'+PHASES[s[0]].color+'">' +
+               '<span class="st">'+s[1]+'<span>'+s[2]+'</span></span><span class="sd">'+s[3]+'</span></button>';
+        });
+        h += '</div><div class="d-links" style="--dc:var(--arrow)">' +
+             '<a href="https://titroupast.github.io/blog/posts/self-supervised-learning-overview" target="_blank" rel="noopener">博客：自监督学习整体发展进程 ↗</a></div></div>';
+        detail.innerHTML = h;
+        bindGoto(detail);
+      }
+
+      function bindGoto(root){
+        root.querySelectorAll("[data-goto]").forEach(function(el){
+          el.addEventListener("click", function(){ select(el.getAttribute("data-goto"), false); });
+        });
+      }
+      bindGoto(document.querySelector(".strip"));
+
+      function refreshNodeStates(){
+        NODES.forEach(function(n){
+          var el = nodeEls[n.id];
+          el.classList.toggle("selected", n.id===selected);
+          el.setAttribute("aria-pressed", n.id===selected ? "true" : "false");
+          el.classList.toggle("visited", !!visited[n.id]);
+          var isNeighbor = selected && (parents[selected].indexOf(n.id)>=0 || children[selected].indexOf(n.id)>=0);
+          el.classList.toggle("neighbor", !!isNeighbor);
+          var faded = false;
+          if(phaseFilter && n.phase!==phaseFilter) faded = true;
+          if(selected && n.id!==selected && !isNeighbor) faded = faded || false;
+          el.classList.toggle("faded", faded);
+        });
+        var c = Object.keys(visited).length;
+        document.getElementById("progress").innerHTML = "已看 <b>"+c+"</b> / 19";
+      }
+
+      function select(id, fromGraph){
+        selected = id;
+        visited[id] = true;
+        renderDetail(byId[id]);
+        refreshNodeStates();
+        drawEdges();
+        if(fromGraph && window.innerWidth <= 1080){
+          detail.scrollIntoView({behavior:"smooth", block:"start"});
+        }
+      }
+
+      document.getElementById("toolbar").addEventListener("click", function(ev){
+        var btn = ev.target.closest(".pill");
+        if(!btn) return;
+        phaseFilter = parseInt(btn.getAttribute("data-phase"), 10);
+        this.querySelectorAll(".pill").forEach(function(p){
+          p.setAttribute("aria-pressed", p===btn ? "true" : "false");
+        });
+        refreshNodeStates();
+        drawEdges();
+      });
+
+      renderOverview();
+      drawEdges();
+      var rt;
+      window.addEventListener("resize", function(){
+        clearTimeout(rt); rt = setTimeout(drawEdges, 60);
+      });
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawEdges);
+    </script>
+  </body>
+</html>

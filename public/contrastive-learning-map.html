@@ -81,6 +81,7 @@
       .edge.dim{opacity:.25}
       .edge-label{font-size:clamp(10px,1.3cqw,11.5px); fill:var(--ink-3); font-weight:700; paint-order:stroke; stroke:var(--panel); stroke-width:4px}
       .edge-label.hot{fill:var(--arrow)}
+      .edge-label.dim{opacity:.3}
       .node{
         position:absolute; transform:translate(-50%,-50%); width:min(164px,18.4cqw); min-height:58px;
         appearance:none; cursor:pointer; text-align:center; font:inherit;
@@ -240,11 +241,14 @@
           <div class="graph" id="graph">
             <svg id="edges" aria-hidden="true">
               <defs>
-                <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-                  <path d="M0,0 L10,5 L0,10 z" style="fill:var(--arrow-soft)"></path>
+                <marker id="ah" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M0.5,1 L10,5 L0.5,9 z" style="fill:var(--arrow-soft)"></path>
                 </marker>
-                <marker id="ah-hot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
-                  <path d="M0,0 L10,5 L0,10 z" style="fill:var(--arrow)"></path>
+                <marker id="ah-hot" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M0.5,1 L10,5 L0.5,9 z" style="fill:var(--arrow)"></path>
+                </marker>
+                <marker id="ah-dim" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M0.5,1 L10,5 L0.5,9 z" style="fill:var(--arrow-soft)" opacity="0.3"></path>
                 </marker>
               </defs>
               <g id="edgeLayer"></g>
@@ -484,13 +488,14 @@
       ];
 
       /* 4th element: routing hint so long edges don't cross unrelated cards.
-         d = desktop curve bulge (px, + = right); m = mobile side-lane routing. */
+         d = desktop curve bulge right, as [start,end] fractions of graph width;
+         m = mobile side-lane routing. */
       var EDGES = [
         ["instdisc","moco1"],["moco1","moco2"],
         ["moco2","moco3",null,{m:{lane:"left",off:13,gap:42}}],
         ["invaspread","simclr1"],["simclr1","simclr2"],
         ["simclr1","moco2","借 MLP + 强增强"],
-        ["simclr1","byol","去掉负样本",{d:120,m:{lane:"right",off:13,gap:24}}],
+        ["simclr1","byol","去掉负样本",{d:[0.16,0.06],labelDx:0.05,m:{lane:"right",off:13,gap:24}}],
         ["byol","bnblog"],["bnblog","byol2"],
         ["byol","simsiam",null,{m:{lane:"left",off:25,gap:24}}],
         ["simsiam","dino"],["simsiam","moco3","借 predictor"],
@@ -549,6 +554,15 @@
         return d;
       }
 
+      /* Point where the ray from a card centre in direction (dx,dy) crosses
+         the card border, plus the outward normal of the side it crosses. */
+      function borderPoint(cx, cy, hw, hh, dx, dy){
+        var tx = dx ? hw/Math.abs(dx) : Infinity;
+        var ty = dy ? hh/Math.abs(dy) : Infinity;
+        if(tx < ty) return {x:cx+dx*tx, y:cy+dy*tx, nx:dx>0?1:-1, ny:0};
+        return {x:cx+dx*ty, y:cy+dy*ty, nx:0, ny:dy>0?1:-1};
+      }
+
       function drawEdges(){
         placeNodes();
         var gr = graph.getBoundingClientRect();
@@ -561,15 +575,8 @@
           var b = nodeEls[e[1]].getBoundingClientRect();
           var x1 = a.left - gr.left + a.width/2, y1 = a.top - gr.top + a.height/2;
           var x2 = b.left - gr.left + b.width/2, y2 = b.top - gr.top + b.height/2;
-          /* trim ends so arrow stops at card border */
-          var dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy) || 1;
-          var ux = dx/len, uy = dy/len;
-          var trimA = Math.min(a.width, a.height)/2 + 14, trimB = Math.min(b.width, b.height)/2 + 16;
-          var sx = x1 + ux*trimA*0.6, sy = y1 + uy*trimA + (Math.abs(uy)>0.6?6:0);
-          var ex = x2 - ux*trimB*0.6, ey = y2 - uy*trimB - (Math.abs(uy)>0.6?4:0);
-          var bend = Math.max(28, Math.abs(ey-sy)*0.45);
           var route = e[3] || {};
-          var d, labelX = (sx+ex)/2, labelY = (sy+ey)/2 - 5;
+          var d, labelX, labelY;
           if(mobile && route.m){
             /* side-lane routing: down from source, along the margin, into target top */
             var laneX = route.m.lane === "left" ? route.m.off : gr.width - route.m.off;
@@ -580,26 +587,43 @@
               [laneX, a.bottom - gr.top + 20],
               [laneX, gapY],
               [x2, gapY],
-              [x2, b.top - gr.top - 7]
+              [x2, b.top - gr.top - 6]
             ];
             d = roundedPath(pts, 14);
           } else {
-            var bulge = (!mobile && route.d) ? route.d : 0;
-            d = "M"+sx+","+sy+" C"+(sx+bulge)+","+(sy+bend*(ey>=sy?1:-1))+" "+(ex+bulge)+","+(ey-bend*(ey>=sy?1:-1))+" "+ex+","+ey;
-            labelX += bulge * 1.02; if(bulge) labelY += 16;
+            /* Endpoints sit just outside the two card borders, on the
+               centre-to-centre line, so the arrowhead always lands on the
+               target card and points into it — however short the gap. */
+            var dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy) || 1;
+            var ux = dx/len, uy = dy/len;
+            var pa = borderPoint(x1, y1, a.width/2, a.height/2, dx, dy);
+            var pb = borderPoint(x2, y2, b.width/2, b.height/2, -dx, -dy);
+            var gap = Math.sqrt(Math.pow(pb.x-pa.x,2) + Math.pow(pb.y-pa.y,2));
+            var sx = pa.x + ux*Math.min(3, gap*0.25), sy = pa.y + uy*Math.min(3, gap*0.25);
+            var ex = pb.x - ux*Math.min(5, gap*0.35), ey = pb.y - uy*Math.min(5, gap*0.35);
+            var seg = Math.sqrt(Math.pow(ex-sx,2) + Math.pow(ey-sy,2));
+            /* Control points leave/enter perpendicular to the card side, so
+               the curve's end tangents match the arrow direction. */
+            var bulge = (!mobile && route.d) ? route.d : null;
+            var k = Math.min(bulge ? 90 : 46, Math.max(6, seg*0.45));
+            var c1x = sx + pa.nx*k + (bulge ? bulge[0]*gr.width : 0), c1y = sy + pa.ny*k;
+            var c2x = ex + pb.nx*k + (bulge ? bulge[1]*gr.width : 0), c2y = ey + pb.ny*k;
+            d = "M"+sx+","+sy+" C"+c1x+","+c1y+" "+c2x+","+c2y+" "+ex+","+ey;
+            labelX = (sx + 3*c1x + 3*c2x + ex)/8 + (route.labelDx ? route.labelDx*gr.width : 0);
+            labelY = (sy + 3*c1y + 3*c2y + ey)/8 - 6;
           }
           var hot = selected && (e[0]===selected || e[1]===selected);
           var dim = (selected && !hot) || (phaseFilter && byId[e[0]].phase!==phaseFilter && byId[e[1]].phase!==phaseFilter);
           var p = document.createElementNS("http://www.w3.org/2000/svg","path");
           p.setAttribute("d", d);
           p.setAttribute("class", "edge" + (hot?" hot":"") + (dim?" dim":""));
-          p.setAttribute("marker-end", hot ? "url(#ah-hot)" : "url(#ah)");
+          p.setAttribute("marker-end", hot ? "url(#ah-hot)" : (dim ? "url(#ah-dim)" : "url(#ah)"));
           layer.appendChild(p);
           if(e[2] && !mobile){
             var t = document.createElementNS("http://www.w3.org/2000/svg","text");
             t.setAttribute("x", labelX); t.setAttribute("y", labelY);
             t.setAttribute("text-anchor","middle");
-            t.setAttribute("class","edge-label" + (hot?" hot":""));
+            t.setAttribute("class","edge-label" + (hot?" hot":"") + (dim?" dim":""));
             t.textContent = e[2];
             labels.appendChild(t);
           }

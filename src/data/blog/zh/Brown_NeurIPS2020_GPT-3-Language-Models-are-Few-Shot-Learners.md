@@ -171,5 +171,6 @@ Transformer 给了骨架，BERT 证明了「预训练 + 微调」能做理解，
 - Brown et al., *Language Models are Few-Shot Learners*, NeurIPS 2020, arXiv:2005.14165：https://arxiv.org/abs/2005.14165
 - 本系列上一篇：[Attention Is All You Need](https://titroupast.github.io/blog/posts/vaswani_neurips2017_attention-is-all-you-need)
 - 对照阅读：[BERT——预训练加微调，双向理解的开端](https://titroupast.github.io/blog/posts/devlin_naacl2019_bert)
+- 演进视角：[GPT 三部曲——三代模型如何把 NLP 任务统一成一句话](https://titroupast.github.io/blog/posts/radford_2018-2020_gpt-trilogy)
 
 下一篇预告：Scaling Laws——为什么「把模型做大」这件事可以被一条幂律提前预测，以及它如何改变了整个领域做实验的方式。

@@ -101,7 +101,7 @@ $$I_\tau(u, v, 2k-1) = d^x_{\tau+k-1}(u, v), \qquad I_\tau(u, v, 2k) = d^y_{\tau
 - **融合太晚**：两路直到最后分数层才见面，外观和运动无法在中层交互——比如「手在动」和「手里有锤子」应该互相印证，双流只能各自投票。
 - **相机运动干扰**：减均值只是粗糙补偿，相机大幅运动时光流会被全局运动淹没。
 
-后续演进基本沿着这些边界展开：TSN（2016）用稀疏分段采样补长时序；I3D（2017）把 2D 卷积膨胀成 3D、用 Kinetics 大数据端到端学时空特征，光流从必需品降为可选；SlowFast（2019）把「双流」思想内化成快慢两条通路——慢通路低帧率看语义、快通路高帧率看运动，不再需要光流；TimeSformer、VideoMAE 再把战场搬到 Transformer 和自监督预训练上。回头看，**双流留下的不是光流，而是「外观与运动分开处理」的分解思想**——SlowFast 的快慢通路、乃至现代视频大模型里空间 token 与时间 token 的分工，都是它的回声。
+后续演进基本沿着这些边界展开：TSN（2016）用稀疏分段采样补长时序；[I3D](/blog/posts/carreira_cvpr2017_i3d)（2017）把 2D 卷积膨胀成 3D、用 Kinetics 大数据端到端学时空特征，光流从必需品降为可选；SlowFast（2019）把「双流」思想内化成快慢两条通路——慢通路低帧率看语义、快通路高帧率看运动，不再需要光流；TimeSformer、VideoMAE 再把战场搬到 Transformer 和自监督预训练上。回头看，**双流留下的不是光流，而是「外观与运动分开处理」的分解思想**——SlowFast 的快慢通路、乃至现代视频大模型里空间 token 与时间 token 的分工，都是它的回声。
 
 ## 七、可迁移的思想
 
@@ -118,4 +118,4 @@ $$I_\tau(u, v, 2k-1) = d^x_{\tau+k-1}(u, v), \qquad I_\tau(u, v, 2k) = d^y_{\tau
 
 - Karen Simonyan, Andrew Zisserman, *Two-Stream Convolutional Networks for Action Recognition in Videos*, NeurIPS 2014, arXiv:1406.2199
 - 李沐《双流网络论文逐段精读》，B 站 BV1mq4y1x7RU
-- 相关笔记：[CLIP](/blog/posts/radford_icml2021_clip)、[ViT](/blog/posts/dosovitskiy_iclr2021_vision-transformer)、[Swin Transformer](/blog/posts/liu_iccv2021_swin-transformer)
+- 相关笔记：[I3D 与 Kinetics](/blog/posts/carreira_cvpr2017_i3d)、[CLIP](/blog/posts/radford_icml2021_clip)、[ViT](/blog/posts/dosovitskiy_iclr2021_vision-transformer)、[Swin Transformer](/blog/posts/liu_iccv2021_swin-transformer)
